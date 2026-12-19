@@ -1,6 +1,6 @@
 {
   "name": "cortico-world-figure-library",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "2D 形象模型库（非官方粉丝扩展）：在 Coopanion 里按人物、2D 主包和服装分支浏览、下载、更新形象模型。",
   "author": "rszman",

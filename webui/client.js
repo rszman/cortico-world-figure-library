@@ -573,8 +573,19 @@ function renderLibrary(runtime) {
 
   // ---- main
   const main = el('div', { class: 'cfl-main' });
-  const hero = el('section', { class: 'cfl-group cfl-hero' },
-    imageBox([selectedCharacter.cover, ...(selectedCharacter.coverMirrors || [])], localized(selectedCharacter.name).slice(0, 1), 'cfl-hero-cover'),
+  const hasPoster = Boolean(selectedCharacter.poster);
+  const hero = el('section', { class: `cfl-group cfl-hero${hasPoster ? ' has-poster' : ''}` },
+    hasPoster
+      ? imageBox(
+        [selectedCharacter.poster, ...(selectedCharacter.posterMirrors || [])],
+        localized(selectedCharacter.name).slice(0, 1),
+        'cfl-hero-poster',
+      )
+      : imageBox(
+        [selectedCharacter.cover, ...(selectedCharacter.coverMirrors || [])],
+        localized(selectedCharacter.name).slice(0, 1),
+        'cfl-hero-cover',
+      ),
     el('div', { class: 'cfl-hero-text' },
       el('div', { class: 'cfl-kicker', text: '人物' }),
       el('h2', { class: 'cfl-name', text: localized(selectedCharacter.name) || selectedCharacter.id }),

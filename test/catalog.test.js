@@ -13,6 +13,8 @@ function exampleCatalog() {
       description: { zh: '测试说明' },
       cover: 'https://example.com/cover.png',
       coverMirrors: ['https://mirror.example.com/cover.png'],
+      poster: 'https://example.com/poster.png',
+      posterMirrors: ['https://mirror.example.com/poster.png'],
       models: [{
         id: 'standard-2d',
         name: { zh: '标准 2D', en: 'Standard 2D' },
@@ -54,6 +56,8 @@ test('normalizes a valid catalog, including branch mapping', () => {
   assert.equal(found.model.branches[0].option, 'disguise');
   assert.deepEqual(found.model.branches[0].previewMirrors, ['https://mirror.example.com/preview.png']);
   assert.deepEqual(catalog.characters[0].coverMirrors, ['https://mirror.example.com/cover.png']);
+  assert.equal(catalog.characters[0].poster, 'https://example.com/poster.png');
+  assert.deepEqual(catalog.characters[0].posterMirrors, ['https://mirror.example.com/poster.png']);
   assert.equal(found.model.figure.sha256, 'a'.repeat(64));
 });
 

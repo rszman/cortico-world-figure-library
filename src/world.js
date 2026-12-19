@@ -158,7 +158,7 @@ export class FigureLibraryWorld {
     });
   }
 
-  stop() {
+  async stop() {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
     for (const task of this.tasks.values()) {

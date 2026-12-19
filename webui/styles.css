@@ -108,6 +108,33 @@
   flex: 1;
 }
 
+.cfl-hero.has-poster {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+}
+
+.cfl-hero.has-poster .cfl-hero-text {
+  padding: 14px 16px 16px;
+}
+
+.cfl-hero-poster {
+  flex: none;
+  width: 100%;
+  aspect-ratio: 10 / 7;
+  border-radius: 0;
+  background: #141321;
+}
+
+.cfl-hero-poster img {
+  object-fit: contain;
+}
+
+.cfl-hero-poster .cfl-img-fallback {
+  font-size: 44px;
+}
+
 .cfl-kicker {
   color: var(--cfl-dim);
   font-size: 10.5px;
@@ -355,6 +382,11 @@
   height: 100%;
   object-fit: contain;
   z-index: 1;
+}
+
+.cfl-hero.has-poster .cfl-hero-poster {
+  border-radius: 0;
+  background: #141321;
 }
 
 .cfl-img-fallback {
@@ -975,6 +1007,10 @@
     width: 100%;
     height: 176px;
     flex-basis: auto;
+  }
+
+  .cfl-hero.has-poster .cfl-hero-text {
+    padding: 12px 14px 14px;
   }
 }
 

@@ -123,6 +123,8 @@ export function normalizeCatalog(raw) {
     validateName(cRaw.name, `人物 ${cid}`);
     const cover = optionalString(cRaw.cover);
     if (cover && !isSafeUrl(cover)) throw makeError('EBADCATALOG', `人物 ${cid} 的封面地址不安全：${cover}`);
+    const poster = optionalString(cRaw.poster);
+    if (poster && !isSafeUrl(poster)) throw makeError('EBADCATALOG', `人物 ${cid} 的海报地址不安全：${poster}`);
     const modelsRaw = cRaw.models;
     if (!Array.isArray(modelsRaw)) throw makeError('EBADCATALOG', `人物 ${cid} 缺少 models 数组。`);
     const modelIds = new Set();
@@ -151,6 +153,8 @@ export function normalizeCatalog(raw) {
       description: cRaw.description ?? null,
       cover,
       coverMirrors: validateImageMirrors(cRaw.coverMirrors, `人物 ${cid} 的封面镜像`),
+      poster,
+      posterMirrors: validateImageMirrors(cRaw.posterMirrors, `人物 ${cid} 的海报镜像`),
       models,
     });
   }
