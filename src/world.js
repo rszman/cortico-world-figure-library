@@ -5,7 +5,8 @@ import { rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-  CATALOG_URL_ENV, DEFAULT_CATALOG_URL, DEFAULT_SETTINGS, REFRESH_INTERVAL_MS, UPDATE_MODES,
+  CATALOG_TIMEOUT_MS, CATALOG_URL_ENV, DEFAULT_CATALOG_FALLBACKS, DEFAULT_CATALOG_URL,
+  DEFAULT_SETTINGS, REFRESH_INTERVAL_MS, UPDATE_MODES,
 } from './config.js';
 import { fetchCatalog, normalizeCatalog } from './catalog.js';
 import { listInstalled } from './figures.js';
@@ -56,6 +57,7 @@ export class FigureLibraryWorld {
     this.settings = { ...DEFAULT_SETTINGS };
     this.catalog = null;
     this.catalogError = null;
+    this.catalogSourceUrl = null;
     this.lastCheckedAt = null;
     this.tasks = new Map();
     this.timer = null;
@@ -80,11 +82,12 @@ export class FigureLibraryWorld {
         if (typeof rawSettings.catalogUrl === 'string') this.settings.catalogUrl = rawSettings.catalogUrl.trim();
       }
       const cache = await readJsonFile(this.cachePath, null);
-      const currentUrl = this.resolveCatalogUrl();
-      if (cache && cache.url === currentUrl && cache.catalog) {
+      const current = this.resolveCatalogCandidates();
+      if (cache && cache.url === current.primary && cache.catalog) {
         try {
           this.catalog = normalizeCatalog(cache.catalog);
           this.lastCheckedAt = typeof cache.fetchedAt === 'string' ? cache.fetchedAt : null;
+          this.catalogSourceUrl = typeof cache.sourceUrl === 'string' ? cache.sourceUrl : cache.url;
         } catch {
           this.catalog = null;
         }
@@ -97,9 +100,19 @@ export class FigureLibraryWorld {
     await this.ensureInit();
   }
 
+  resolveCatalogCandidates() {
+    const custom = (this.settings.catalogUrl || '').trim();
+    if (custom) return { primary: custom, urls: [custom] };
+    const envUrl = (process.env[CATALOG_URL_ENV] || '').trim();
+    if (envUrl) return { primary: envUrl, urls: [envUrl] };
+    return {
+      primary: DEFAULT_CATALOG_URL,
+      urls: [DEFAULT_CATALOG_URL, ...DEFAULT_CATALOG_FALLBACKS],
+    };
+  }
+
   resolveCatalogUrl() {
-    const override = (this.settings.catalogUrl || process.env[CATALOG_URL_ENV] || DEFAULT_CATALOG_URL || '').trim();
-    return override;
+    return this.resolveCatalogCandidates().primary;
   }
 
   async saveSettings(next) {
@@ -125,6 +138,7 @@ export class FigureLibraryWorld {
       // The old cache belongs to a different source; don't show it as the new catalog.
       this.catalog = null;
       this.catalogError = null;
+      this.catalogSourceUrl = null;
       this.lastCheckedAt = null;
       try { rmSync(this.cachePath, { force: true }); } catch { /* ignore */ }
     }
@@ -167,23 +181,46 @@ export class FigureLibraryWorld {
     await this.ensureInit();
     if (this._refreshPromise) return this._refreshPromise;
     this._refreshPromise = (async () => {
-      const url = this.resolveCatalogUrl();
-      try {
-        if (!isSafeUrl(url)) throw makeError('EBADURL', '模型目录地址无效，请在设置里检查。');
-        const catalog = await fetchCatalog(url);
+      const candidates = this.resolveCatalogCandidates();
+      let catalog = null;
+      let usedUrl = null;
+      let lastError = null;
+      for (const url of candidates.urls) {
+        try {
+          if (!isSafeUrl(url)) throw makeError('EBADURL', '模型目录地址无效，请在设置里检查。');
+          catalog = await fetchCatalog(url, { timeoutMs: CATALOG_TIMEOUT_MS });
+          usedUrl = url;
+          break;
+        } catch (err) {
+          lastError = err;
+        }
+      }
+      if (catalog && usedUrl) {
         this.catalog = catalog;
         this.catalogError = null;
+        this.catalogSourceUrl = usedUrl;
         this.lastCheckedAt = nowIso();
         try {
-          await writeJsonFile(this.cachePath, { url, fetchedAt: this.lastCheckedAt, catalog });
+          await writeJsonFile(this.cachePath, {
+            url: candidates.primary,
+            sourceUrl: usedUrl,
+            fetchedAt: this.lastCheckedAt,
+            catalog,
+          });
         } catch (err) {
           this.host?.log?.warn?.(`模型目录缓存写入失败：${errorText(err)}`);
+        }
+        if (usedUrl !== candidates.primary) {
+          this.host?.log?.warn?.(`模型目录主地址不可用，已使用镜像：${usedUrl}`);
         }
         if (this.settings.updateMode === 'auto') {
           await this.startAutoUpdates(catalog);
         }
-      } catch (err) {
-        this.catalogError = { code: err?.code || 'ECATALOG', message: errorText(err) };
+      } else {
+        this.catalogError = {
+          code: lastError?.code || 'ECATALOG',
+          message: `读取模型目录失败（已尝试 ${candidates.urls.length} 个来源）：${errorText(lastError)}`,
+        };
         this.lastCheckedAt = nowIso();
       }
       return this.state();
@@ -216,11 +253,14 @@ export class FigureLibraryWorld {
 
   async state() {
     await this.ensureInit();
+    const candidates = this.resolveCatalogCandidates();
     return {
       extensionVersion: EXTENSION_VERSION,
       settings: { ...this.settings },
       catalog: this.catalog,
-      catalogUrl: this.resolveCatalogUrl(),
+      catalogUrl: candidates.primary,
+      catalogUrls: candidates.urls,
+      catalogSourceUrl: this.catalogSourceUrl,
       catalogError: this.catalogError,
       lastCheckedAt: this.lastCheckedAt,
       personas: this.getPersonas(),

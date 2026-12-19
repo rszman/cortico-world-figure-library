@@ -180,28 +180,65 @@ function notesFor(model) {
   return entry?.notes ? localized(entry.notes) : '';
 }
 
-function imageBox(url, initial, className = 'cfl-image') {
-  const src = safeImageUrl(url);
+function withMirrorProxies(urls) {
+  const out = [];
+  const add = (value) => {
+    const safe = safeImageUrl(value);
+    if (!safe || out.includes(safe)) return;
+    out.push(safe);
+    // For public GitHub assets, ghproxy can serve a copy when github.com is
+    // unreachable. Downloadable packs still get SHA-256 verification separately.
+    if (/^https:\/\/(github\.com|raw\.githubusercontent\.com)\//i.test(safe)) {
+      const proxied = `https://ghproxy.net/${safe}`;
+      if (!out.includes(proxied)) out.push(proxied);
+    }
+  };
+  for (const value of urls) add(value);
+  return out;
+}
+
+function imageBox(urlOrUrls, initial, className = 'cfl-image') {
+  const raw = Array.isArray(urlOrUrls) ? urlOrUrls : [urlOrUrls];
+  const sources = withMirrorProxies(raw);
   const fallback = el('span', { class: 'cfl-img-fallback', text: initial || '?' });
-  const wrap = el('div', { class: `cfl-image ${className}${src ? '' : ' is-empty'}`, 'aria-hidden': 'true' }, fallback);
-  if (!src) return wrap;
+  const wrap = el('div', { class: `cfl-image ${className}${sources.length ? '' : ' is-empty'}`, 'aria-hidden': 'true' }, fallback);
+  if (!sources.length) return wrap;
   fallback.hidden = true;
-  const img = el('img', {
-    src,
-    alt: '',
-    loading: 'lazy',
-    decoding: 'async',
-    referrerpolicy: 'no-referrer',
-  });
-  img.addEventListener('error', () => {
-    img.remove();
+
+  // Try the GitHub asset and its mirrors at the same time. The first one to
+  // load wins, so an unreachable GitHub does not keep the thumbnail blank while
+  // a working mirror is available. This is only for small preview images; the
+  // downloadable pack is still fetched sequentially and SHA-256 verified.
+  let settled = false;
+  let failed = 0;
+  const candidates = [];
+  const showFallback = () => {
+    if (settled) return;
+    settled = true;
     fallback.hidden = false;
     wrap.classList.add('is-broken');
-  });
-  img.addEventListener('load', () => {
-    fallback.hidden = true;
-  });
-  wrap.appendChild(img);
+  };
+  for (const src of sources) {
+    const img = new Image();
+    img.alt = '';
+    img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer';
+    img.addEventListener('load', () => {
+      if (settled) return;
+      settled = true;
+      for (const other of candidates) {
+        if (other !== img) other.src = '';
+      }
+      fallback.hidden = true;
+      wrap.appendChild(img);
+    });
+    img.addEventListener('error', () => {
+      failed += 1;
+      if (!settled && failed === sources.length) showFallback();
+    });
+    candidates.push(img);
+    img.src = src;
+  }
   return wrap;
 }
 
@@ -523,7 +560,7 @@ function renderLibrary(runtime) {
         runtime.draw();
       },
     },
-    imageBox(character.cover, localized(character.name).slice(0, 1), 'cfl-character-cover'),
+    imageBox([character.cover, ...(character.coverMirrors || [])], localized(character.name).slice(0, 1), 'cfl-character-cover'),
     el('span', { class: 'cfl-character-text' },
       el('span', { class: 'cfl-character-name', text: localized(character.name) || character.id }),
       el('span', { class: 'cfl-character-meta', text: `${character.models?.length || 0} 个 2D 主包` })));
@@ -537,7 +574,7 @@ function renderLibrary(runtime) {
   // ---- main
   const main = el('div', { class: 'cfl-main' });
   const hero = el('section', { class: 'cfl-group cfl-hero' },
-    imageBox(selectedCharacter.cover, localized(selectedCharacter.name).slice(0, 1), 'cfl-hero-cover'),
+    imageBox([selectedCharacter.cover, ...(selectedCharacter.coverMirrors || [])], localized(selectedCharacter.name).slice(0, 1), 'cfl-hero-cover'),
     el('div', { class: 'cfl-hero-text' },
       el('div', { class: 'cfl-kicker', text: '人物' }),
       el('h2', { class: 'cfl-name', text: localized(selectedCharacter.name) || selectedCharacter.id }),
@@ -707,7 +744,13 @@ function renderLibrary(runtime) {
       const grid = el('div', { class: 'cfl-branch-grid' });
       for (const branch of selectedModel.branches) {
         grid.appendChild(el('div', { class: 'cfl-branch' },
-          imageBox(branch.preview || selectedCharacter.cover, localized(branch.name).slice(0, 1), 'cfl-branch-image'),
+          imageBox(
+            branch.preview
+              ? [branch.preview, ...(branch.previewMirrors || [])]
+              : [selectedCharacter.cover, ...(selectedCharacter.coverMirrors || [])],
+            localized(branch.name).slice(0, 1),
+            'cfl-branch-image',
+          ),
           el('div', { class: 'cfl-branch-body' },
             el('div', { class: 'cfl-branch-head' },
               el('strong', { text: localized(branch.name) || branch.id }),
@@ -1032,7 +1075,7 @@ function renderSettings(runtime) {
   const sourceSection = el('section', { class: 'cfl-group' });
   sourceSection.appendChild(el('div', { class: 'cfl-kicker', text: '高级' }));
   sourceSection.appendChild(el('h3', { class: 'cfl-title', text: '模型目录来源' }));
-  sourceSection.appendChild(el('p', { class: 'cfl-meta', text: '留空使用默认的 GitHub Releases 目录地址。只有可信来源才会被使用；下载仍会校验 SHA-256。' }));
+  sourceSection.appendChild(el('p', { class: 'cfl-meta', text: '留空使用默认的 GitHub Releases 目录地址；主地址连不上时会自动尝试备用镜像。只有可信来源会被使用；下载仍会校验 SHA-256。' }));
   sourceSection.appendChild(el('label', { class: 'cfl-field' },
     el('span', { text: '自定义目录地址（可留空）' }),
     el('input', {
@@ -1044,6 +1087,12 @@ function renderSettings(runtime) {
       autocomplete: 'off',
     })));
   sourceSection.appendChild(el('div', { class: 'cfl-meta', text: `当前生效：${catalogSourceText(state)}` }));
+  if (state.catalogSourceUrl && state.catalogSourceUrl !== state.catalogUrl) {
+    sourceSection.appendChild(el('div', { class: 'cfl-meta', text: `上次成功来源（备用镜像）：${state.catalogSourceUrl}` }));
+  }
+  if (Array.isArray(state.catalogUrls) && state.catalogUrls.length > 1) {
+    sourceSection.appendChild(el('div', { class: 'cfl-meta', text: `备用镜像：${state.catalogUrls.slice(1).join('、')}` }));
+  }
   sourceSection.appendChild(el('div', { class: 'cfl-meta', text: `上次检查：${formatDate(state.lastCheckedAt)}` }));
   if (state.catalogError?.message) sourceSection.appendChild(banner(state.catalogError.message, 'error'));
   wrap.appendChild(sourceSection);
@@ -1101,6 +1150,9 @@ function renderAbout(runtime) {
   info.appendChild(el('div', { class: 'cfl-kv' },
     el('span', { class: 'cfl-meta', text: '版本' }), el('strong', { text: state.extensionVersion || '?' }),
     el('span', { class: 'cfl-meta', text: '目录来源' }), el('code', { class: 'cfl-code cfl-source', text: catalogSourceText(state) }),
+    ...(state.catalogSourceUrl && state.catalogSourceUrl !== state.catalogUrl
+      ? [el('span', { class: 'cfl-meta', text: '上次成功来源' }), el('code', { class: 'cfl-code cfl-source', text: state.catalogSourceUrl })]
+      : []),
     el('span', { class: 'cfl-meta', text: '目录内容' }), el('strong', { text: `${chars} 个人物 · ${models} 个 2D 主包` }),
     el('span', { class: 'cfl-meta', text: '上次检查' }), el('strong', { text: formatDate(state.lastCheckedAt) })));
   info.appendChild(el('div', { class: 'cfl-actions' },

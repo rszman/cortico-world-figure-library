@@ -198,8 +198,28 @@ async function downloadOne(url, partPath, { signal, onProgress, expectedBytes } 
   return { bytes: received, sha256: hash.digest('hex'), total };
 }
 
+function mirrorCandidates(figure) {
+  const urls = [];
+  const add = (value) => {
+    if (typeof value !== 'string' || !value.trim() || urls.includes(value.trim())) return;
+    urls.push(value.trim());
+  };
+  const addProxy = (value) => {
+    if (/^https:\/\/(github\.com|raw\.githubusercontent\.com)\//i.test(value)) {
+      add(`https://ghproxy.net/${value}`);
+    }
+  };
+  add(figure.archive);
+  addProxy(figure.archive);
+  for (const mirror of figure.mirrors || []) {
+    add(mirror);
+    addProxy(mirror);
+  }
+  return urls;
+}
+
 async function downloadVerified(figure, tempDir, { signal, onProgress, task } = {}) {
-  const urls = [figure.archive, ...(figure.mirrors || [])];
+  const urls = mirrorCandidates(figure);
   const errors = [];
   for (let i = 0; i < urls.length; i += 1) {
     const url = urls[i];

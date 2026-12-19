@@ -38,6 +38,7 @@ function validateFigure(raw, modelLabel) {
   const version = requireString(raw.version, `${modelLabel} 的 figure.version`);
   const archive = requireString(raw.archive, `${modelLabel} 的 figure.archive`);
   if (!isSafeUrl(archive)) throw makeError('EBADCATALOG', `${modelLabel} 的下载地址不安全：${archive}`);
+  // Mirrors are fetched into the same mirror list below.
   const sha = requireString(raw.sha256, `${modelLabel} 的 figure.sha256`).toLowerCase();
   if (!/^[a-f0-9]{64}$/.test(sha)) throw makeError('EBADCATALOG', `${modelLabel} 的 SHA-256 格式不对。`);
   const bytes = Number(raw.bytes);
@@ -73,6 +74,10 @@ function validateFigure(raw, modelLabel) {
   };
 }
 
+function validateImageMirrors(raw, label) {
+  return validateUrls(raw, label);
+}
+
 function validateBranches(raw, modelLabel) {
   if (raw === undefined) return [];
   if (!Array.isArray(raw)) throw makeError('EBADCATALOG', `${modelLabel} 的 branches 应是数组。`);
@@ -85,11 +90,14 @@ function validateBranches(raw, modelLabel) {
     if (ids.has(id)) throw makeError('EBADCATALOG', `${modelLabel} 的分支 id 重复：${id}`);
     ids.add(id);
     validateName(b.name, `${modelLabel} 的分支 ${id}`);
+    const preview = optionalString(b.preview);
+    if (preview && !isSafeUrl(preview)) throw makeError('EBADCATALOG', `${modelLabel} 的分支预览地址不安全：${preview}`);
     out.push({
       id,
       name: b.name,
       description: b.description ?? null,
-      preview: optionalString(b.preview),
+      preview,
+      previewMirrors: validateImageMirrors(b.previewMirrors, `${modelLabel} 的分支 ${id} 预览镜像`),
       axis: optionalString(b.axis),
       option: optionalString(b.option),
     });
@@ -113,6 +121,8 @@ export function normalizeCatalog(raw) {
     if (characterIds.has(cid)) throw makeError('EBADCATALOG', `人物 id 重复：${cid}`);
     characterIds.add(cid);
     validateName(cRaw.name, `人物 ${cid}`);
+    const cover = optionalString(cRaw.cover);
+    if (cover && !isSafeUrl(cover)) throw makeError('EBADCATALOG', `人物 ${cid} 的封面地址不安全：${cover}`);
     const modelsRaw = cRaw.models;
     if (!Array.isArray(modelsRaw)) throw makeError('EBADCATALOG', `人物 ${cid} 缺少 models 数组。`);
     const modelIds = new Set();
@@ -139,7 +149,8 @@ export function normalizeCatalog(raw) {
       id: cid,
       name: cRaw.name,
       description: cRaw.description ?? null,
-      cover: optionalString(cRaw.cover),
+      cover,
+      coverMirrors: validateImageMirrors(cRaw.coverMirrors, `人物 ${cid} 的封面镜像`),
       models,
     });
   }
@@ -151,10 +162,10 @@ export function normalizeCatalog(raw) {
   };
 }
 
-export async function fetchCatalog(url, { signal } = {}) {
+export async function fetchCatalog(url, { signal, timeoutMs = 30_000 } = {}) {
   const target = String(url || '').trim();
   if (!isSafeUrl(target)) throw makeError('EBADURL', '模型目录地址必须是 HTTPS 地址（本地测试可用 localhost）。');
-  const timeout = AbortSignal.timeout(30_000);
+  const timeout = AbortSignal.timeout(timeoutMs);
   const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
   let res;
   try {
@@ -165,7 +176,8 @@ export async function fetchCatalog(url, { signal } = {}) {
       signal: combined,
     });
   } catch (err) {
-    throw makeError('ENETWORK', `读取模型目录失败：${err?.message || err}`);
+    const cause = err?.cause?.code || err?.cause?.message || err?.code;
+    throw makeError('ENETWORK', `读取模型目录失败：${err?.message || err}${cause ? `（${cause}）` : ''}`);
   }
   if (!res.ok) throw makeError('EHTTP', `读取模型目录失败（HTTP ${res.status}）。`);
   let raw;
