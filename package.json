@@ -1,0 +1,77 @@
+{
+  "name": "cortico-world-figure-library",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "2D 形象模型库（非官方粉丝扩展）：在 Coopanion 里按人物、2D 主包和服装分支浏览、下载、更新形象模型。",
+  "author": "rszman",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rszman/cortico-world-figure-library.git"
+  },
+  "homepage": "https://github.com/rszman/cortico-world-figure-library#readme",
+  "bugs": {
+    "url": "https://github.com/rszman/cortico-world-figure-library/issues"
+  },
+  "keywords": [
+    "cortico-world",
+    "cortico",
+    "coopanion",
+    "figure",
+    "model-library",
+    "2d"
+  ],
+  "os": [
+    "win32"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src",
+    "webui",
+    "assets",
+    "describe.json",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "test": "node --test test/catalog.test.js test/paths.test.js test/installer.test.js"
+  },
+  "dependencies": {
+    "fflate": "^0.8.2",
+    "json5": "^2.2.3"
+  },
+  "cortico": {
+    "kind": "world",
+    "api": 6,
+    "displayName": "2D 形象模型库",
+    "icon": "assets/icon.png",
+    "screenshots": [
+      "assets/screenshot-library.png",
+      "assets/screenshot-settings.png"
+    ],
+    "webUiClient": "webui/client.js",
+    "webUiStyle": "webui/styles.css",
+    "describe": "describe.json",
+    "tags": [
+      "internet"
+    ],
+    "locales": {
+      "zh": {
+        "displayName": "2D 形象模型库",
+        "description": "非官方粉丝扩展：把人物、2D 主包和服装分支放进一个可浏览的模型库，按需从 GitHub Releases 下载到 Coopanion。"
+      },
+      "en": {
+        "displayName": "2D Figure Library",
+        "description": "Unofficial fan extension: browse characters, 2D main packs and outfit branches, then download the ones you want into Coopanion from GitHub Releases."
+      }
+    }
+  }
+}

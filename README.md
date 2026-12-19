@@ -1,0 +1,136 @@
+# 2D 形象模型库（cortico-world-figure-library）
+
+[简体中文](#简体中文) · [English](#english)
+
+一个给 Coopanion 使用的 World 扩展：把 **人物 → 2D 主包 → 服装/形态分支** 放进一个可浏览的模型库。用户只下载需要的主包；主包内包含多个分支，安装后在「装扮」里切换。
+
+- 扩展代码仓库：<https://github.com/rszman/cortico-world-figure-library>
+- 模型目录与 GitHub Releases 仓库：<https://github.com/rszman/cortico-2d-models>
+- 第一个模型：**疯狂米塔 / Crazy Mita**（Q 版 2D，版本 `1.3.2`）
+
+## 简体中文
+
+### 功能
+
+- **模型库**：按人物浏览 2D 主包，查看版本、作者、许可、服装/形态分支和预览图。
+- **按需下载**：GitHub Releases 优先；可选镜像；下载时显示进度，可取消；安装前校验文件大小与 SHA-256。
+- **一个 2D 形象 = 一个主包**：服装/形态分支保存在主包内，显示为「主包内分支」，不会作为单独的下载项。
+- **已安装管理**：列出 Coopanion `figures` 目录里实际存在的形象；本扩展安装的主包可以更新/卸载，手动安装的同名主包会标明并需要确认后才能替换。
+- **安全切换**：不会自动切换桌宠当前形象；更新/替换/卸载正在使用的形象前，会要求用户先在「装扮」里切换到其他形象。
+- **更新策略**：设置页提供「手动检查」「自动检查、手动更新（默认）」「自动更新」。自动更新只更新非使用中的、由本模型库安装的主包；更新前备份，失败自动恢复旧包。
+- **更新说明**：模型目录按版本保存说明；模型库和安装确认中展示当前版本的更新说明。
+- **多个人格**：自动检测 `<Coopanion data>/home/*/data/figures`；发现多个人格时让用户选择安装目标。
+- **中文优先**：界面中文优先；模型名称、目录说明和 README 中英双语。
+
+### 使用
+
+1. 在 Coopanion 扩展市场安装本扩展（或在本地测试时临时安装），打开「2D 形象模型库」。
+2. 在「模型库」里选择人物和 2D 主包，点击 **下载并安装**。
+3. 安装完成后打开 Coopanion 的「装扮」，手动选择刚安装的形象/分支。
+4. 在「已安装」里管理更新和卸载；在「下载管理」查看进度；在「设置」切换更新策略和目录来源；在「关于」查看来源、声明和诊断信息。
+
+扩展本身通过 Coopanion 扩展市场更新，模型目录和主包通过本扩展自己的设置与「刷新目录」更新。
+
+### 模型目录
+
+扩展默认读取：
+
+`https://github.com/rszman/cortico-2d-models/releases/latest/download/catalog.json`
+
+目录结构（简化）：
+
+```json
+{
+  "schema": 1,
+  "characters": [
+    {
+      "id": "crazy-mita",
+      "name": { "zh": "疯狂米塔", "en": "Crazy Mita" },
+      "models": [
+        {
+          "id": "standard-2d",
+          "name": { "zh": "Q 版 2D 主包", "en": "Chibi 2D Main Pack" },
+          "figure": {
+            "id": "crazy-mita",
+            "version": "1.3.2",
+            "archive": "https://.../crazy-mita-1.3.2.zip",
+            "sha256": "...",
+            "bytes": 9226489,
+            "changelog": [{ "version": "1.3.2", "notes": { "zh": "..." } }],
+            "author": "ruann & DeepSeek Harness",
+            "license": "非官方粉丝自制模型；..."
+          },
+          "branches": [
+            { "id": "disguise", "name": { "zh": "伪装" }, "axis": "form", "option": "disguise" }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+模型版本与扩展版本相互独立。主包内容更新时必须提高 `figure.version`，并继续使用同一个 `figure.id`（例如 `crazy-mita`）。扩展不会安装重复 id 的主包；检测到非本模型库安装的同名包时会要求确认后替换。
+
+### 安全与范围
+
+- 文件只从 HTTPS（本地测试允许 localhost HTTP）目录地址读取；下载文件校验大小与 SHA-256。
+- zip 解压前检查条目路径，拒绝绝对路径和 `..`；限制条目数与解压大小。
+- 只读取 `figure.json` 并校验 id / version / 入口文件；不执行下载包里的代码。
+- 写入前在扩展数据目录保留最近两份旧包备份；更新失败会尝试自动恢复先前的主包。
+- 检测到多个人格时不猜测目标，由用户选择。
+- 第一版仅支持 Windows 上的 Coopanion、API 6、2D 形象包格式；不把其他格式（如原始 Live2D 模型）转换为 2D 形象包。
+
+### 开发
+
+需要 Node.js 22+。
+
+```powershell
+npm install
+npm test
+```
+
+目录简介：
+
+```text
+src/index.js       World 定义（id: figure-library）
+src/world.js       目录、下载任务、设置、自动更新与面板数据面
+src/paths.js       发现 Coopanion 人格 figures 目录/当前形象
+src/catalog.js     模型目录读取与校验
+src/installer.js   下载、SHA-256、zip 解压、安装、备份与恢复
+src/figures.js     读取已安装主包与模型库标记
+webui/client.js    自定义 WebUI 面板（模型库/已安装/下载管理/设置/关于）
+webui/styles.css   使用宿主主题变量
+test/              Node 测试
+```
+
+### 许可证与声明
+
+- 扩展代码：MIT（见 `LICENSE`）。
+- 扩展本身不包含人物模型。每个模型的作者、来源、许可与鸣谢在模型目录及主包内。
+- 「疯狂米塔」/《MiSide》等角色与作品名称和形象的相关权利归其原权利方所有。本扩展及模型库中的粉丝模型不获得原权利方官方认可或授权，属于非官方粉丝创作。
+- 请只使用你有权使用的模型。
+
+## English
+
+A Coopanion World extension that turns a remote catalog into a browseable **character → 2D main pack → outfit/form branch** library. Users download only the main pack they want; branches live inside that pack and are selected in Coopanion's Dressing after installation.
+
+### Features
+
+- Browse characters, 2D main packs, versions, authors, licenses, branches and preview images.
+- On-demand downloads from GitHub Releases with optional mirrors, progress, cancellation, size checks and SHA-256 verification.
+- One main pack per 2D figure. Outfit/form branches are displayed inside the pack and are not separate downloads.
+- Installed-pack management for the real Coopanion `figures` directories. Same-id manually installed packs are detected and require explicit confirmation before replacement.
+- The extension never switches the active figure automatically. Updating, replacing or uninstalling an active figure is blocked until it is switched in Dressing.
+- Update modes: manual, automatic check with manual update (default), and automatic update. Automatic updates skip active figures, back up the previous pack, and restore it if an update fails.
+- Versioned changelog notes shown in the library and update confirmations.
+- Multi-persona detection with an explicit target choice when more than one figures directory exists.
+- Chinese-first UI; bilingual names and documentation.
+
+### Install/use
+
+Install in the Coopanion extension market (or temporary local install during development), then open **2D 形象模型库**. The default catalog URL is the latest release of the model-data repository. Extension updates come from the Coopanion market; model updates come from the extension's catalog/refresh flow.
+
+### License and notice
+
+Extension code is MIT. Character models are not bundled with the extension; each model's author, source and license are recorded in the catalog and pack. Fan models are unofficial and are not endorsed by the original rights holders. Only use content you have the right to use.
