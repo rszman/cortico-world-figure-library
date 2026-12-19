@@ -9,6 +9,7 @@ import {
   DEFAULT_SETTINGS, REFRESH_INTERVAL_MS, UPDATE_MODES,
 } from './config.js';
 import { fetchCatalog, normalizeCatalog } from './catalog.js';
+import { ImageLoader } from './images.js';
 import { listInstalled } from './figures.js';
 import { installModel } from './installer.js';
 import { discoverFigures } from './paths.js';
@@ -64,6 +65,7 @@ export class FigureLibraryWorld {
     this._initPromise = null;
     this._refreshPromise = null;
     this._autoUpdateInFlight = false;
+    this.imageLoader = new ImageLoader();
   }
 
   // ---------------------------------------------------------------- lifecycle/init
@@ -140,6 +142,7 @@ export class FigureLibraryWorld {
       this.catalogError = null;
       this.catalogSourceUrl = null;
       this.lastCheckedAt = null;
+      this.imageLoader.clear();
       try { rmSync(this.cachePath, { force: true }); } catch { /* ignore */ }
     }
     this.syncTimer();
@@ -196,6 +199,8 @@ export class FigureLibraryWorld {
         }
       }
       if (catalog && usedUrl) {
+        const previousUpdatedAt = this.catalog?.updatedAt;
+        if (previousUpdatedAt && previousUpdatedAt !== catalog.updatedAt) this.imageLoader.clear();
         this.catalog = catalog;
         this.catalogError = null;
         this.catalogSourceUrl = usedUrl;
@@ -482,6 +487,8 @@ export class FigureLibraryWorld {
         return this.remove(args?.[0]);
       case 'saveSettings':
         return this.saveSettings(args?.[0]);
+      case 'image':
+        return this.imageLoader.load(args?.[0]);
       default:
         throw makeError('EMETHOD', `未知方法：${method}`);
     }

@@ -197,48 +197,107 @@ function withMirrorProxies(urls) {
   return out;
 }
 
-function imageBox(urlOrUrls, initial, className = 'cfl-image') {
+const imageDataCache = new Map();
+
+async function requestHostImage(runtime, sources) {
+  const ctx = runtime?.ctx;
+  if (!ctx || typeof ctx.invoke !== 'function') return '';
+  const version = runtime?.store?.state?.catalog?.updatedAt || '';
+  const key = `${version}\n${sources.join('\n')}`;
+  let pending = imageDataCache.get(key);
+  if (!pending) {
+    pending = ctx.invoke('image', [{ urls: sources }]).then((result) => {
+      const dataUrl = typeof result?.dataUrl === 'string' ? result.dataUrl : '';
+      if (!/^data:image\//.test(dataUrl)) throw new Error('图片返回格式无效');
+      return dataUrl;
+    });
+    imageDataCache.set(key, pending);
+    while (imageDataCache.size > 64) imageDataCache.delete(imageDataCache.keys().next().value);
+    pending.catch(() => {
+      if (imageDataCache.get(key) === pending) imageDataCache.delete(key);
+    });
+  }
+  return pending;
+}
+
+function imageBox(urlOrUrls, initial, className = 'cfl-image', runtime = null) {
   const raw = Array.isArray(urlOrUrls) ? urlOrUrls : [urlOrUrls];
   const sources = withMirrorProxies(raw);
   const fallback = el('span', { class: 'cfl-img-fallback', text: initial || '?' });
-  const wrap = el('div', { class: `cfl-image ${className}${sources.length ? '' : ' is-empty'}`, 'aria-hidden': 'true' }, fallback);
+  const wrap = el('div', {
+    class: `cfl-image ${className}${sources.length ? ' is-loading' : ' is-empty'}`,
+    'aria-hidden': 'true',
+  }, fallback);
   if (!sources.length) return wrap;
   fallback.hidden = true;
 
-  // Try the GitHub asset and its mirrors at the same time. The first one to
-  // load wins, so an unreachable GitHub does not keep the thumbnail blank while
-  // a working mirror is available. This is only for small preview images; the
-  // downloadable pack is still fetched sequentially and SHA-256 verified.
   let settled = false;
   let failed = 0;
   const candidates = [];
-  const showFallback = () => {
+  const finish = (img) => {
     if (settled) return;
     settled = true;
-    fallback.hidden = false;
-    wrap.classList.add('is-broken');
+    for (const other of candidates) {
+      if (other !== img) other.src = '';
+    }
+    wrap.classList.remove('is-loading');
+    wrap.classList.remove('is-broken');
+    fallback.hidden = true;
+    wrap.appendChild(img);
   };
-  for (const src of sources) {
-    const img = new Image();
-    img.alt = '';
-    img.decoding = 'async';
-    img.referrerPolicy = 'no-referrer';
-    img.addEventListener('load', () => {
-      if (settled) return;
-      settled = true;
-      for (const other of candidates) {
-        if (other !== img) other.src = '';
-      }
-      fallback.hidden = true;
-      wrap.appendChild(img);
-    });
-    img.addEventListener('error', () => {
-      failed += 1;
-      if (!settled && failed === sources.length) showFallback();
-    });
-    candidates.push(img);
-    img.src = src;
-  }
+  const fail = () => {
+    if (settled) return;
+    settled = true;
+    wrap.classList.remove('is-loading');
+    wrap.classList.add('is-broken');
+    fallback.hidden = false;
+  };
+
+  // Coopanion keeps the settings window on localhost and blocks external image
+  // requests there. Ask the World to fetch through its allowed Node process;
+  // the returned data URL is rendered locally. Direct browser loading remains a
+  // fallback for development harnesses and browsers without that restriction.
+  const loadDirect = () => {
+    if (settled) return;
+    failed = 0;
+    for (const src of sources) {
+      const img = new Image();
+      img.alt = '';
+      img.decoding = 'async';
+      img.referrerPolicy = 'no-referrer';
+      img.addEventListener('load', () => finish(img));
+      img.addEventListener('error', () => {
+        failed += 1;
+        if (!settled && failed === sources.length) fail();
+      });
+      candidates.push(img);
+      img.src = src;
+    }
+  };
+
+  void (async () => {
+    let dataUrl = '';
+    try {
+      dataUrl = await requestHostImage(runtime, sources);
+    } catch {
+      dataUrl = '';
+    }
+    if (settled) return;
+    if (dataUrl) {
+      const img = new Image();
+      img.alt = '';
+      img.decoding = 'async';
+      candidates.push(img);
+      img.addEventListener('load', () => finish(img), { once: true });
+      img.addEventListener('error', () => {
+        if (!settled) loadDirect();
+      }, { once: true });
+      img.src = dataUrl;
+      return;
+    }
+    loadDirect();
+  })();
+
   return wrap;
 }
 
@@ -560,7 +619,7 @@ function renderLibrary(runtime) {
         runtime.draw();
       },
     },
-    imageBox([character.cover, ...(character.coverMirrors || [])], localized(character.name).slice(0, 1), 'cfl-character-cover'),
+    imageBox([character.cover, ...(character.coverMirrors || [])], localized(character.name).slice(0, 1), 'cfl-character-cover', runtime),
     el('span', { class: 'cfl-character-text' },
       el('span', { class: 'cfl-character-name', text: localized(character.name) || character.id }),
       el('span', { class: 'cfl-character-meta', text: `${character.models?.length || 0} 个 2D 主包` })));
@@ -580,11 +639,13 @@ function renderLibrary(runtime) {
         [selectedCharacter.poster, ...(selectedCharacter.posterMirrors || [])],
         localized(selectedCharacter.name).slice(0, 1),
         'cfl-hero-poster',
+        runtime,
       )
       : imageBox(
         [selectedCharacter.cover, ...(selectedCharacter.coverMirrors || [])],
         localized(selectedCharacter.name).slice(0, 1),
         'cfl-hero-cover',
+        runtime,
       ),
     el('div', { class: 'cfl-hero-text' },
       el('div', { class: 'cfl-kicker', text: '人物' }),
@@ -761,6 +822,7 @@ function renderLibrary(runtime) {
               : [selectedCharacter.cover, ...(selectedCharacter.coverMirrors || [])],
             localized(branch.name).slice(0, 1),
             'cfl-branch-image',
+            runtime,
           ),
           el('div', { class: 'cfl-branch-body' },
             el('div', { class: 'cfl-branch-head' },

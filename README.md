@@ -13,7 +13,8 @@
 ### 功能
 
 - **模型库**：按人物浏览 2D 主包，查看版本、作者、许可、服装/形态分支和预览图。人物介绍页可展示大幅人物海报（目录可选 `poster`，推荐 10:7；缺失时回退到封面）。
-- **按需下载**：GitHub Releases 优先；下载时显示进度，可取消；安装前校验文件大小与 SHA-256。GitHub 直连不稳定时，模型目录自动尝试 ghproxy.net / jsDelivr 备用镜像，封面/预览图和主包也有镜像回退。
+- **按需下载**：GitHub Releases 优先；下载时显示进度，可取消；安装前校验文件大小与 SHA-256。GitHub 直连不稳定时，模型目录自动尝试 ghproxy.net / jsDelivr 备用镜像，封面/海报/预览图和主包也有镜像回退。
+- **图片通道**：Coopanion 的设置窗口会拦截外部图片请求；封面、人物海报和分支预览由扩展的 Node 后端获取，再以 data URL 交给界面显示，并保留镜像回退与加载指示。
 - **一个 2D 形象 = 一个主包**：服装/形态分支保存在主包内，显示为「主包内分支」，不会作为单独的下载项。
 - **已安装管理**：列出 Coopanion `figures` 目录里实际存在的形象；本扩展安装的主包可以更新/卸载，手动安装的同名主包会标明并需要确认后才能替换。
 - **安全切换**：不会自动切换桌宠当前形象；更新/替换/卸载正在使用的形象前，会要求用户先在「装扮」里切换到其他形象。
@@ -119,6 +120,7 @@ A Coopanion World extension that turns a remote catalog into a browseable **char
 
 - Browse characters, 2D main packs, versions, authors, licenses, branches and preview images. The character intro can show a large optional `poster` (recommended 10:7); if absent it falls back to the cover.
 - On-demand downloads from GitHub Releases with optional mirrors, progress, cancellation, size checks and SHA-256 verification. When GitHub is unreachable, the catalog automatically falls back to ghproxy.net / jsDelivr mirrors, and covers, posters, previews and main packs also have mirror fallbacks.
+- Coopanion's settings window blocks direct external image requests. Covers, posters and branch previews are fetched by the extension's Node backend and delivered as data URLs to the UI, with mirror fallback and a loading indicator.
 - One main pack per 2D figure. Outfit/form branches are displayed inside the pack and are not separate downloads.
 - Installed-pack management for the real Coopanion `figures` directories. Same-id manually installed packs are detected and require explicit confirmation before replacement.
 - The extension never switches the active figure automatically. Updating, replacing or uninstalling an active figure is blocked until it is switched in Dressing.
