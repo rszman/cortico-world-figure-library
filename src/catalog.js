@@ -160,7 +160,7 @@ export function normalizeCatalog(raw) {
   }
   return {
     schema: CATALOG_SCHEMA,
-    title: optionalString(raw.title) || '2D 形象模型库',
+    title: optionalString(raw.title) || '2D 形象模型拓展库',
     updatedAt: optionalString(raw.updatedAt),
     characters,
   };

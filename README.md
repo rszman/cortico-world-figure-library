@@ -1,4 +1,4 @@
-# 2D 形象模型库（cortico-world-figure-library）
+# 2D 形象模型拓展库（cortico-world-figure-library）
 
 [简体中文](#简体中文) · [English](#english)
 
@@ -9,6 +9,10 @@
 - 第一个模型：**疯狂米塔 / Crazy Mita**（Q 版 2D，版本 `1.3.2`）
 
 ## 简体中文
+
+### 初衷
+
+这个扩展的初衷，是把 2D 人物形象和服装分享给更多人：不用每个人自己去翻文件、解压和放目录。安装后打开独立的拓展库，按人物挑选并下载 2D 主包，再回到「装扮」里手动换装；第一个角色是疯狂米塔，后续会持续加入更多人物与服装。
 
 ### 功能
 
@@ -25,7 +29,7 @@
 
 ### 使用
 
-1. 在 Coopanion 扩展市场安装本扩展（或在本地测试时临时安装），打开「2D 形象模型库」。
+1. 在 Coopanion 扩展市场安装本扩展（或在本地测试时临时安装），打开「2D 形象模型拓展库」。
 2. 在「模型库」里选择人物和 2D 主包，点击 **下载并安装**。
 3. 安装完成后打开 Coopanion 的「装扮」，手动选择刚安装的形象/分支。
 4. 在「已安装」里管理更新和卸载；在「下载管理」查看进度；在「设置」切换更新策略和目录来源；在「关于」查看来源、声明和诊断信息。
@@ -114,7 +118,11 @@ test/              Node 测试
 
 ## English
 
-A Coopanion World extension that turns a remote catalog into a browseable **character → 2D main pack → outfit/form branch** library. Users download only the main pack they want; branches live inside that pack and are selected in Coopanion's Dressing after installation.
+**2D Figure Expansion Library** is a Coopanion World extension that turns a remote catalog into a browseable **character → 2D main pack → outfit/form branch** library. Users download only the main pack they want; branches live inside that pack and are selected in Coopanion's Dressing after installation.
+
+### Why this exists
+
+The idea is to make 2D character figures and outfits easy to share: nobody should have to hunt for files, unzip them, or place them by hand. Install the extension, open the dedicated expansion library, choose and download a 2D main pack, then pick it in Dressing. Crazy Mita is the first character; more characters and outfits will follow.
 
 ### Features
 
@@ -131,7 +139,7 @@ A Coopanion World extension that turns a remote catalog into a browseable **char
 
 ### Install/use
 
-Install in the Coopanion extension market (or temporary local install during development), then open **2D 形象模型库**. The default catalog URL is the latest release of the model-data repository. Extension updates come from the Coopanion market; model updates come from the extension's catalog/refresh flow.
+Install in the Coopanion extension market (or temporary local install during development), then open **2D 形象模型拓展库**. The default catalog URL is the latest release of the model-data repository. Extension updates come from the Coopanion market; model updates come from the extension's catalog/refresh flow.
 
 ### License and notice
 

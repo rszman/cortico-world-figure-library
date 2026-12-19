@@ -1,5 +1,5 @@
 /**
- * 2D Figure Library — custom WebUI panels.
+ * 2D Figure Expansion Library — custom WebUI panels.
  * The host supplies the page tabs (library / installed / downloads / settings / about).
  */
 
@@ -1210,7 +1210,7 @@ function renderAbout(runtime) {
     return;
   }
 
-  wrap.appendChild(topBar('关于', '2D 形象模型库是一个非官方的 Coopanion 扩展。', [refreshButton(runtime)]));
+  wrap.appendChild(topBar('关于', '2D 形象模型拓展库是一个非官方的 Coopanion 扩展。', [refreshButton(runtime)]));
   appendIssueAndMessage(wrap, state, runtime);
 
   const catalog = state.catalog;
@@ -1219,7 +1219,7 @@ function renderAbout(runtime) {
 
   const info = el('section', { class: 'cfl-group' });
   info.appendChild(el('div', { class: 'cfl-kicker', text: '扩展' }));
-  info.appendChild(el('h3', { class: 'cfl-title', text: '2D 形象模型库' }));
+  info.appendChild(el('h3', { class: 'cfl-title', text: '2D 形象模型拓展库' }));
   info.appendChild(el('div', { class: 'cfl-kv' },
     el('span', { class: 'cfl-meta', text: '版本' }), el('strong', { text: state.extensionVersion || '?' }),
     el('span', { class: 'cfl-meta', text: '目录来源' }), el('code', { class: 'cfl-code cfl-source', text: catalogSourceText(state) }),

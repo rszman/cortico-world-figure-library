@@ -1,4 +1,4 @@
-/** World backend for the 2D Figure Library extension. */
+/** World backend for the 2D Figure Expansion Library extension. */
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import { rmSync } from 'node:fs';
@@ -152,7 +152,7 @@ export class FigureLibraryWorld {
   start(host) {
     this.host = host;
     void this.ensureInit().then(() => {
-      this.host?.log?.info?.('2D 形象模型库已启动');
+      this.host?.log?.info?.('2D 形象模型拓展库已启动');
       this.syncTimer();
       if (this.settings.updateMode !== 'manual') {
         // Let the host finish starting up before checking the remote catalog.
@@ -456,7 +456,7 @@ export class FigureLibraryWorld {
     const hasCatalog = Boolean(this.catalog);
     const lampState = this.catalogError ? 'error' : hasCatalog ? 'online' : 'offline';
     return {
-      label: '2D 形象模型库',
+      label: '2D 形象模型拓展库',
       lamps: [{
         label: '模型目录',
         state: lampState,

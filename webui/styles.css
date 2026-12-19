@@ -1,4 +1,4 @@
-/* 2D Figure Library — theme follows the host's CSS variables when present. */
+/* 2D Figure Expansion Library — theme follows the host's CSS variables when present. */
 .cfl-root {
   --cfl-ink: var(--ink, #e9e9ee);
   --cfl-soft: var(--ink-soft, #b9bbc4);
