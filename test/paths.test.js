@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { discoverFigures } from '../src/paths.js';
@@ -39,4 +39,29 @@ test('returns an empty list when there are no figures directories', () => {
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('uses CORTICO_HOME exported by the desktop app', () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'cfl-paths-env-'));
+  const previous = process.env.CORTICO_HOME;
+  try {
+    const persona = path.join(root, 'home', 'EnvPersona');
+    const figures = path.join(persona, 'data', 'figures');
+    mkdirSync(figures, { recursive: true });
+    process.env.CORTICO_HOME = path.join(root, 'home');
+    const found = discoverFigures().filter((item) => item.figuresDir.startsWith(root));
+    assert.equal(found.length, 1);
+    assert.equal(found[0].persona, 'EnvPersona');
+    assert.equal(found[0].figuresDir, figures);
+  } finally {
+    if (previous === undefined) delete process.env.CORTICO_HOME;
+    else process.env.CORTICO_HOME = previous;
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('declares both Windows and Linux in the published package metadata', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.ok(pkg.os.includes('win32'));
+  assert.ok(pkg.os.includes('linux'));
 });

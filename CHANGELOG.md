@@ -1,5 +1,11 @@
 # 更新日志
 
+## 0.1.5
+
+- 支持 Linux 上的 Coopanion：扩展包平台声明加入 `linux`，扩展市场会同时向 Windows 与 Linux 用户展示。
+- Linux 路径发现补充 `$XDG_CONFIG_HOME` / `$XDG_DATA_HOME` 下的 Coopanion、Cortico 目录，以及 Coopanion 导出的 `CORTICO_HOME` / `CORTICO_EXTENSIONS_DIR`。
+- 首个模型说明更新为疯狂米塔 `1.4.0`（双马尾 7 节局部骨架）。
+
 ## 0.1.4
 
 - 更名为「2D 形象模型拓展库」。
