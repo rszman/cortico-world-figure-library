@@ -6,7 +6,7 @@
 
 - 扩展代码仓库：<https://github.com/rszman/cortico-world-figure-library>
 - 模型目录与 GitHub Releases 仓库：<https://github.com/rszman/cortico-2d-models>
-- 第一个模型：**疯狂米塔 / Crazy Mita**（Q 版 2D，版本 `1.5.0`）
+- 当前模型：**疯狂米塔 / Crazy Mita**（Q 版 2D，版本 `1.5.0`）与 **善良米塔 / Kind Mita**（Q 版 2D，版本 `1.0.0`）
 
 ## 简体中文
 

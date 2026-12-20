@@ -2,7 +2,7 @@
   "name": "cortico-world-figure-library",
   "version": "0.2.0",
   "type": "module",
-  "description": "非官方粉丝扩展：把 2D 人物形象和服装分享给更多人。安装后打开独立的拓展库，按人物挑选并下载想要的 2D 主包；下载完成后回到 Coopanion 的「装扮」里手动换装，不必自己找文件、解压或修改目录。首个角色是疯狂米塔，后续还会持续加入更多人物与服装。",
+  "description": "非官方粉丝扩展：把 2D 人物形象和服装分享给更多人。安装后打开独立的拓展库，按人物挑选并下载想要的 2D 主包；下载完成后回到 Coopanion 的「装扮」里手动换装，不必自己找文件、解压或修改目录。当前包含疯狂米塔与善良米塔，后续还会持续加入更多人物与服装。",
   "author": "rszman",
   "license": "MIT",
   "repository": {
@@ -67,11 +67,11 @@
     "locales": {
       "zh": {
         "displayName": "2D 形象模型拓展库",
-        "description": "非官方粉丝扩展：把 2D 人物形象和服装分享给更多人。安装后打开独立的拓展库，按人物挑选并下载想要的 2D 主包；下载完成后回到 Coopanion 的「装扮」里手动换装，不必自己找文件、解压或修改目录。首个角色是疯狂米塔，后续还会持续加入更多人物与服装。"
+        "description": "非官方粉丝扩展：把 2D 人物形象和服装分享给更多人。安装后打开独立的拓展库，按人物挑选并下载想要的 2D 主包；下载完成后回到 Coopanion 的「装扮」里手动换装，不必自己找文件、解压或修改目录。当前包含疯狂米塔与善良米塔，后续还会持续加入更多人物与服装。"
       },
       "en": {
         "displayName": "2D Figure Expansion Library",
-        "description": "Unofficial fan extension: share 2D character figures and outfits with more people. Install it to open a dedicated expansion library, choose and download the 2D main packs you want, then switch outfits manually in Coopanion's Dressing — no hunting for files, unzipping, or editing folders. Crazy Mita is the first character; more characters and outfits will follow."
+        "description": "Unofficial fan extension: share 2D character figures and outfits with more people. Install it to open a dedicated expansion library, choose and download the 2D main packs you want, then switch outfits manually in Coopanion's Dressing — no hunting for files, unzipping, or editing folders. Crazy Mita and Kind Mita are included now; more characters and outfits will follow."
       }
     }
   }
