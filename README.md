@@ -6,7 +6,7 @@
 
 - 扩展代码仓库：<https://github.com/rszman/cortico-world-figure-library>
 - 模型目录与 GitHub Releases 仓库：<https://github.com/rszman/cortico-2d-models>
-- 第一个模型：**疯狂米塔 / Crazy Mita**（Q 版 2D，版本 `1.4.0`）
+- 第一个模型：**疯狂米塔 / Crazy Mita**（Q 版 2D，版本 `1.5.0`）
 
 ## 简体中文
 
@@ -58,11 +58,11 @@
           "name": { "zh": "Q 版 2D 主包", "en": "Chibi 2D Main Pack" },
           "figure": {
             "id": "crazy-mita",
-            "version": "1.3.2",
-            "archive": "https://.../crazy-mita-1.3.2.zip",
+            "version": "1.5.0",
+            "archive": "https://.../crazy-mita-1.5.0.zip",
             "sha256": "...",
-            "bytes": 9226489,
-            "changelog": [{ "version": "1.3.2", "notes": { "zh": "..." } }],
+            "bytes": 8094512,
+            "changelog": [{ "version": "1.5.0", "notes": { "zh": "..." } }],
             "author": "ruann & DeepSeek Harness",
             "license": "非官方粉丝自制模型；..."
           },
