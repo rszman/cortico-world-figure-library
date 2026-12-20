@@ -1,9 +1,11 @@
 /** Small helpers shared by the Figure Library backend. */
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 
-export const EXTENSION_VERSION = '0.1.4';
+const require = createRequire(import.meta.url);
+export const EXTENSION_VERSION = require('../package.json').version;
 
 /** Pick the best localized string from either a string or a { zh, en, ... } object. */
 export function localized(value, language = 'zh') {

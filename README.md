@@ -18,7 +18,7 @@
 
 - **模型库**：按人物浏览 2D 主包，查看版本、作者、许可、服装/形态分支和预览图。人物介绍页可展示大幅人物海报（目录可选 `poster`，推荐 10:7；缺失时回退到封面）。
 - **按需下载**：GitHub Releases 优先；下载时显示进度，可取消；安装前校验文件大小与 SHA-256。GitHub 直连不稳定时，模型目录自动尝试 ghproxy.net / jsDelivr 备用镜像，封面/海报/预览图和主包也有镜像回退。
-- **图片通道**：Coopanion 的设置窗口会拦截外部图片请求；封面、人物海报和分支预览由扩展的 Node 后端获取，再以 data URL 交给界面显示，并保留镜像回退与加载指示。
+- **图片通道与离线预览**：Coopanion 的设置窗口会拦截外部图片请求；封面、人物海报和分支预览由扩展的 Node 后端获取，再以 data URL 交给界面显示。已知角色的当前预览图随扩展打包，优先于网络读取；其他图片成功后也会持久缓存到扩展数据目录的 `image-cache`，并保留多重镜像回退与加载指示。这样即使 GitHub / CDN 暂时不可达，也不会只剩文字占位。
 - **一个 2D 形象 = 一个主包**：服装/形态分支保存在主包内，显示为「主包内分支」，不会作为单独的下载项。
 - **已安装管理**：列出 Coopanion `figures` 目录里实际存在的形象；本扩展安装的主包可以更新/卸载，手动安装的同名主包会标明并需要确认后才能替换。
 - **安全切换**：不会自动切换桌宠当前形象；更新/替换/卸载正在使用的形象前，会要求用户先在「装扮」里切换到其他形象。
@@ -96,15 +96,19 @@ npm install
 npm test
 ```
 
+图片离线预览：`assets/catalog/manifest.json` 把远端封面/海报/分支预览 URL 映射到包内文件；请求图片时先查这张映射表，再查内存与磁盘缓存，最后才走网络镜像。新增角色时把预览图放进 `assets/catalog/<角色 id>/` 并在 manifest 里加入对应 URL 即可；未登记的图片仍会自动下载并缓存到扩展数据目录的 `image-cache`。
+
 目录简介：
 
 ```text
 src/index.js       World 定义（id: figure-library）
 src/world.js       目录、下载任务、设置、自动更新与面板数据面
+src/images.js      图片读取（本地打包预览 → 内存/磁盘缓存 → 镜像网络回退）
 src/paths.js       发现 Coopanion 人格 figures 目录/当前形象
 src/catalog.js     模型目录读取与校验
 src/installer.js   下载、SHA-256、zip 解压、安装、备份与恢复
 src/figures.js     读取已安装主包与模型库标记
+assets/catalog/    随扩展打包的已知角色预览图与 URL 映射 manifest.json
 webui/client.js    自定义 WebUI 面板（模型库/已安装/下载管理/设置/关于）
 webui/styles.css   使用宿主主题变量
 test/              Node 测试
@@ -113,7 +117,7 @@ test/              Node 测试
 ### 许可证与声明
 
 - 扩展代码：MIT（见 `LICENSE`）。
-- 扩展本身不包含人物模型。每个模型的作者、来源、许可与鸣谢在模型目录及主包内。
+- 扩展本身不包含人物模型；内置的封面、海报和分支预览只是当前模型目录的展示缓存，权利归属与对应模型相同。每个模型的作者、来源、许可与鸣谢在模型目录及主包内。
 - 「疯狂米塔」/《MiSide》等角色与作品名称和形象的相关权利归其原权利方所有。本扩展及模型库中的粉丝模型不获得原权利方官方认可或授权，属于非官方粉丝创作。
 - 请只使用你有权使用的模型。
 
@@ -129,7 +133,7 @@ The idea is to make 2D character figures and outfits easy to share: nobody shoul
 
 - Browse characters, 2D main packs, versions, authors, licenses, branches and preview images. The character intro can show a large optional `poster` (recommended 10:7); if absent it falls back to the cover.
 - On-demand downloads from GitHub Releases with optional mirrors, progress, cancellation, size checks and SHA-256 verification. When GitHub is unreachable, the catalog automatically falls back to ghproxy.net / jsDelivr mirrors, and covers, posters, previews and main packs also have mirror fallbacks.
-- Coopanion's settings window blocks direct external image requests. Covers, posters and branch previews are fetched by the extension's Node backend and delivered as data URLs to the UI, with mirror fallback and a loading indicator.
+- Coopanion's settings window blocks direct external image requests. Covers, posters and branch previews are fetched by the extension's Node backend and delivered as data URLs to the UI. Current previews for known characters are bundled in the extension and read locally before the network; other successfully fetched images are cached persistently under the extension data directory's `image-cache`. Mirror fallbacks and loading indicators remain.
 - One main pack per 2D figure. Outfit/form branches are displayed inside the pack and are not separate downloads.
 - Installed-pack management for the real Coopanion `figures` directories. Same-id manually installed packs are detected and require explicit confirmation before replacement.
 - The extension never switches the active figure automatically. Updating, replacing or uninstalling an active figure is blocked until it is switched in Dressing.

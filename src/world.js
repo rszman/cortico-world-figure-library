@@ -65,7 +65,7 @@ export class FigureLibraryWorld {
     this._initPromise = null;
     this._refreshPromise = null;
     this._autoUpdateInFlight = false;
-    this.imageLoader = new ImageLoader();
+    this.imageLoader = new ImageLoader({ cacheDir: path.join(this.dataDir, 'image-cache') });
   }
 
   // ---------------------------------------------------------------- lifecycle/init

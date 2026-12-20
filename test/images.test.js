@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import { mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { ImageLoader } from '../src/images.js';
@@ -90,13 +91,63 @@ test('rejects unsafe or missing image sources', async () => {
 });
 
 test('the World panel RPC exposes image data', async () => {
-  await withServer((req, res) => {
-    res.writeHead(200, { 'content-type': 'image/png' });
-    res.end(PNG);
-  }, async (base) => {
-    const world = new FigureLibraryWorld({ dataDir: path.join(os.tmpdir(), 'cfl-image-rpc') });
-    const result = await world.invoke('library', 'image', [{ urls: [`${base}/poster.png`] }]);
-    assert.match(result.dataUrl, /^data:image\/png;base64,/);
+  const dataDir = mkdtempSync(path.join(os.tmpdir(), 'cfl-image-rpc-'));
+  try {
+    await withServer((req, res) => {
+      res.writeHead(200, { 'content-type': 'image/png' });
+      res.end(PNG);
+    }, async (base) => {
+      const world = new FigureLibraryWorld({ dataDir });
+      const result = await world.invoke('library', 'image', [{ urls: [`${base}/poster.png`] }]);
+      assert.match(result.dataUrl, /^data:image\/png;base64,/);
+      assert.equal(result.bytes, PNG.length);
+      const cacheDir = path.join(dataDir, 'figure-library', 'image-cache');
+      assert.ok(readdirSync(cacheDir).length >= 1);
+    });
+  } finally {
+    rmSync(dataDir, { recursive: true, force: true });
+  }
+});
+
+test('prefers a bundled local image over the network', async () => {
+  const assets = mkdtempSync(path.join(os.tmpdir(), 'cfl-local-assets-'));
+  try {
+    mkdirSync(path.join(assets, 'crazy-mita'), { recursive: true });
+    writeFileSync(path.join(assets, 'crazy-mita', 'poster.png'), PNG);
+    writeFileSync(path.join(assets, 'manifest.json'), JSON.stringify({
+      images: {
+        'http://127.0.0.1:1/local-poster.png': 'crazy-mita/poster.png',
+      },
+    }));
+    const loader = new ImageLoader({ assetDir: assets, timeoutMs: 100 });
+    const result = await loader.load({ urls: ['http://127.0.0.1:1/local-poster.png'] });
     assert.equal(result.bytes, PNG.length);
-  });
+    assert.match(result.dataUrl, /^data:image\/png;base64,/);
+  } finally {
+    rmSync(assets, { recursive: true, force: true });
+  }
+});
+
+test('persists a fetched image on disk and serves it after a restart', async () => {
+  const cacheDir = mkdtempSync(path.join(os.tmpdir(), 'cfl-image-cache-'));
+  let hits = 0;
+  try {
+    await withServer((req, res) => {
+      hits += 1;
+      res.writeHead(200, { 'content-type': 'image/png' });
+      res.end(PNG);
+    }, async (base) => {
+      const url = `${base}/cover.png`;
+      const first = new ImageLoader({ timeoutMs: 3000, cacheDir });
+      const firstResult = await first.load({ urls: [url] });
+      assert.equal(firstResult.bytes, PNG.length);
+      assert.equal(hits, 1);
+      const second = new ImageLoader({ timeoutMs: 3000, cacheDir });
+      const secondResult = await second.load({ urls: [url] });
+      assert.equal(secondResult.bytes, PNG.length);
+      assert.equal(hits, 1);
+    });
+  } finally {
+    rmSync(cacheDir, { recursive: true, force: true });
+  }
 });

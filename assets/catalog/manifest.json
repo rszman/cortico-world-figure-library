@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "note": "Remote catalog image URL -> bundled file under assets/catalog. Add new characters here when bundling their previews.",
+  "images": {
+    "https://cdn.jsdelivr.net/gh/rszman/cortico-2d-models@main/media/crazy-mita/branch-form-disguise.png": "crazy-mita/branch-disguise.png",
+    "https://cdn.jsdelivr.net/gh/rszman/cortico-2d-models@main/media/crazy-mita/cover.png": "crazy-mita/cover.png",
+    "https://cdn.jsdelivr.net/gh/rszman/cortico-2d-models@main/media/crazy-mita/poster.png": "crazy-mita/poster.png",
+    "https://ghproxy.net/https://github.com/rszman/cortico-2d-models/releases/download/v1.5.0/crazy-mita-cover.png": "crazy-mita/cover.png",
+    "https://ghproxy.net/https://github.com/rszman/cortico-2d-models/releases/download/v1.5.0/crazy-mita-disguise-preview.png": "crazy-mita/branch-disguise.png",
+    "https://ghproxy.net/https://github.com/rszman/cortico-2d-models/releases/download/v1.5.0/crazy-mita-poster.png": "crazy-mita/poster.png",
+    "https://ghproxy.net/https://raw.githubusercontent.com/rszman/cortico-2d-models/main/media/crazy-mita/branch-form-disguise.png": "crazy-mita/branch-disguise.png",
+    "https://ghproxy.net/https://raw.githubusercontent.com/rszman/cortico-2d-models/main/media/crazy-mita/cover.png": "crazy-mita/cover.png",
+    "https://ghproxy.net/https://raw.githubusercontent.com/rszman/cortico-2d-models/main/media/crazy-mita/poster.png": "crazy-mita/poster.png",
+    "https://github.com/rszman/cortico-2d-models/releases/download/v1.5.0/crazy-mita-cover.png": "crazy-mita/cover.png",
+    "https://github.com/rszman/cortico-2d-models/releases/download/v1.5.0/crazy-mita-disguise-preview.png": "crazy-mita/branch-disguise.png",
+    "https://github.com/rszman/cortico-2d-models/releases/download/v1.5.0/crazy-mita-poster.png": "crazy-mita/poster.png",
+    "https://raw.githubusercontent.com/rszman/cortico-2d-models/main/media/crazy-mita/branch-form-disguise.png": "crazy-mita/branch-disguise.png",
+    "https://raw.githubusercontent.com/rszman/cortico-2d-models/main/media/crazy-mita/cover.png": "crazy-mita/cover.png",
+    "https://raw.githubusercontent.com/rszman/cortico-2d-models/main/media/crazy-mita/poster.png": "crazy-mita/poster.png"
+  }
+}
