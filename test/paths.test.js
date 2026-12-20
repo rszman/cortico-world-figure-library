@@ -60,8 +60,26 @@ test('uses CORTICO_HOME exported by the desktop app', () => {
   }
 });
 
-test('declares both Windows and Linux in the published package metadata', () => {
+test('discovers figures under the default macOS Application Support location', () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'cfl-paths-mac-'));
+  try {
+    const persona = path.join(
+      root, 'Library', 'Application Support', 'Coopanion', 'data', 'home', 'MacPersona',
+    );
+    const figures = path.join(persona, 'data', 'figures');
+    mkdirSync(figures, { recursive: true });
+    const found = discoverFigures([], { platform: 'darwin', homedir: root, env: {} });
+    const hit = found.find((item) => item.persona === 'MacPersona');
+    assert.ok(hit);
+    assert.equal(hit.figuresDir, figures);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('declares Windows, Linux and macOS in the published package metadata', () => {
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   assert.ok(pkg.os.includes('win32'));
   assert.ok(pkg.os.includes('linux'));
+  assert.ok(pkg.os.includes('darwin'));
 });

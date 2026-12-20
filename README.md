@@ -26,7 +26,7 @@
 - **更新策略**：设置页提供「手动检查」「自动检查、手动更新（默认）」「自动更新」。自动更新只更新非使用中的、由本模型库安装的主包；更新前备份，失败自动恢复旧包。
 - **更新说明**：模型目录按版本保存说明；模型库和安装确认中展示当前版本的更新说明。
 - **多个人格**：自动检测 `<Coopanion data>/home/*/data/figures`；发现多个人格时让用户选择安装目标。
-- **Windows / Linux**：支持 Windows 与 Linux 上的 Coopanion（macOS 暂未声明）。扩展市场会按平台显示；Linux 下会寻找 XDG 配置/数据目录和 Coopanion 导出的 `CORTICO_HOME` / `CORTICO_EXTENSIONS_DIR`。
+- **Windows / Linux / macOS**：支持 Windows、Linux 和 macOS 上的 Coopanion，扩展市场会按平台显示。Linux 下会寻找 XDG 配置/数据目录；macOS 下会寻找 `~/Library/Application Support/Coopanion` 与 `Cortico` 的默认数据目录；各平台同时支持 Coopanion 导出的 `CORTICO_HOME` / `CORTICO_EXTENSIONS_DIR`。
 - **中文优先**：界面中文优先；模型名称、目录说明和 README 中英双语。
 
 ### 使用
@@ -92,7 +92,7 @@
 - 只读取 `figure.json` 并校验 id / version / 入口文件；不执行下载包里的代码。
 - 写入前在扩展数据目录保留最近两份旧包备份；更新失败会尝试自动恢复先前的主包。
 - 检测到多个人格时不猜测目标，由用户选择。
-- 支持 Windows 与 Linux 上的 Coopanion、API 6、2D 形象包格式；macOS 暂未声明。不把其他格式（如原始 Live2D 模型）转换为 2D 形象包。
+- 支持 Windows、Linux 与 macOS 上的 Coopanion、API 6、2D 形象包格式。不把其他格式（如原始 Live2D 模型）转换为 2D 形象包。
 
 ### 开发
 
@@ -148,7 +148,7 @@ The idea is to make 2D character figures and outfits easy to share: nobody shoul
 - Update modes: manual, automatic check with manual update (default), and automatic update. Automatic updates skip active figures, back up the previous pack, and restore it if an update fails.
 - Versioned changelog notes shown in the library and update confirmations.
 - Multi-persona detection with an explicit target choice when more than one figures directory exists.
-- Runs on Coopanion for Windows and Linux (macOS is not declared yet); on Linux it also checks XDG config/data directories and Coopanion's `CORTICO_HOME` / `CORTICO_EXTENSIONS_DIR`.
+- Runs on Coopanion for Windows, Linux and macOS. On Linux it also checks XDG config/data directories; on macOS it checks the default Coopanion / Cortico folders under `~/Library/Application Support`. All platforms also use Coopanion's `CORTICO_HOME` / `CORTICO_EXTENSIONS_DIR`.
 - Chinese-first UI; bilingual names and documentation.
 
 ### Install/use

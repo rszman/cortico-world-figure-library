@@ -1,5 +1,11 @@
 # 更新日志
 
+## 0.2.1
+
+- 支持 macOS 上的 Coopanion：扩展包平台声明加入 `darwin`，扩展市场会向 Windows、Linux 和 macOS 用户展示。
+- macOS 路径发现：识别 `~/Library/Application Support/Coopanion` 与 `Cortico` 的默认数据目录，并继续支持 Coopanion 导出的 `CORTICO_HOME` / `CORTICO_EXTENSIONS_DIR`；增加 macOS 目录发现测试。
+- Windows 和 Linux 的现有行为不变；2D 主包本身没有平台专用运行时代码。
+
 ## 0.2.0
 
 - 模型库左侧栏支持「大类」分组：目录新增可选的 `categories` 数组和每个 `character.category`；例如大类「米塔」下直接列「疯狂米塔」「善良米塔」。

@@ -75,34 +75,42 @@ function scanHomeRoot(root, out) {
   }
 }
 
-function candidateStarts(extraStarts = []) {
+function candidateStarts(extraStarts = [], {
+  platform = process.platform,
+  homedir = os.homedir(),
+  env = process.env,
+} = {}) {
   const starts = [
     PACKAGE_ROOT,
     process.cwd(),
     path.dirname(process.execPath),
     process.resourcesPath,
-    process.env.COOPANION_DATA_DIR,
-    process.env.COOPANION_DATA,
+    env.COOPANION_DATA_DIR,
+    env.COOPANION_DATA,
     // Coopanion exports these for its worlds on every desktop platform.
-    process.env.CORTICO_HOME && path.dirname(process.env.CORTICO_HOME),
-    process.env.CORTICO_EXTENSIONS_DIR && path.dirname(process.env.CORTICO_EXTENSIONS_DIR),
+    env.CORTICO_HOME && path.dirname(env.CORTICO_HOME),
+    env.CORTICO_EXTENSIONS_DIR && path.dirname(env.CORTICO_EXTENSIONS_DIR),
     ...extraStarts,
   ];
-  if (process.env.APPDATA) {
-    starts.push(path.join(process.env.APPDATA, 'Coopanion', 'data'));
-    starts.push(path.join(process.env.APPDATA, 'Cortico', 'data'));
+  if (env.APPDATA) {
+    starts.push(path.join(env.APPDATA, 'Coopanion', 'data'));
+    starts.push(path.join(env.APPDATA, 'Cortico', 'data'));
   }
-  if (process.platform === 'darwin') {
-    starts.push(path.join(os.homedir(), 'Library', 'Application Support', 'Coopanion', 'data'));
-    starts.push(path.join(os.homedir(), 'Library', 'Application Support', 'Cortico', 'data'));
+  if (platform === 'darwin') {
+    // Electron's default macOS userData parent; Coopanion may also use its
+    // portable `<app>/data` layout, which discoverFigures() reaches by walking up.
+    for (const name of ['Coopanion', 'Cortico']) {
+      starts.push(path.join(homedir, 'Library', 'Application Support', name));
+      starts.push(path.join(homedir, 'Library', 'Application Support', name, 'data'));
+    }
   }
-  if (process.platform === 'linux') {
-    const configHome = process.env.XDG_CONFIG_HOME
-      ? path.resolve(process.env.XDG_CONFIG_HOME)
-      : path.join(os.homedir(), '.config');
-    const dataHome = process.env.XDG_DATA_HOME
-      ? path.resolve(process.env.XDG_DATA_HOME)
-      : path.join(os.homedir(), '.local', 'share');
+  if (platform === 'linux') {
+    const configHome = env.XDG_CONFIG_HOME
+      ? path.resolve(env.XDG_CONFIG_HOME)
+      : path.join(homedir, '.config');
+    const dataHome = env.XDG_DATA_HOME
+      ? path.resolve(env.XDG_DATA_HOME)
+      : path.join(homedir, '.local', 'share');
     for (const name of ['Coopanion', 'Cortico']) {
       starts.push(path.join(configHome, name));
       starts.push(path.join(configHome, name, 'data'));
@@ -118,9 +126,9 @@ function candidateStarts(extraStarts = []) {
  * the extension package / app executable / known application-data locations.
  * Also checks `<data>/data/home` (some portable layouts).
  */
-export function discoverFigures(extraStarts = []) {
+export function discoverFigures(extraStarts = [], options = {}) {
   const found = new Map();
-  for (const start of candidateStarts(extraStarts)) {
+  for (const start of candidateStarts(extraStarts, options)) {
     let dir = start;
     for (let depth = 0; depth <= 10; depth += 1) {
       if (isDirSync(dir)) {
