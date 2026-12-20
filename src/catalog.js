@@ -78,6 +78,23 @@ function validateImageMirrors(raw, label) {
   return validateUrls(raw, label);
 }
 
+function validateCategories(raw) {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw)) throw makeError('EBADCATALOG', '目录 categories 应是数组。');
+  const out = [];
+  const ids = new Set();
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const id = requireString(item.id, '大类 id');
+    if (!isSafeId(id)) throw makeError('EBADCATALOG', `大类 id 不合法：${id}`);
+    if (ids.has(id)) throw makeError('EBADCATALOG', `大类 id 重复：${id}`);
+    ids.add(id);
+    validateName(item.name, `大类 ${id}`);
+    out.push({ id, name: item.name });
+  }
+  return out;
+}
+
 function validateBranches(raw, modelLabel) {
   if (raw === undefined) return [];
   if (!Array.isArray(raw)) throw makeError('EBADCATALOG', `${modelLabel} 的 branches 应是数组。`);
@@ -111,6 +128,8 @@ export function normalizeCatalog(raw) {
   if (raw.schema !== CATALOG_SCHEMA) throw makeError('EBADCATALOG', `不支持的模型目录版本：${raw.schema}`);
   const charactersRaw = raw.characters;
   if (!Array.isArray(charactersRaw)) throw makeError('EBADCATALOG', '模型目录缺少 characters 数组。');
+  const categories = validateCategories(raw.categories);
+  const categoryIds = new Set(categories.map((category) => category.id));
   const characters = [];
   const characterIds = new Set();
   const figureIds = new Set();
@@ -121,6 +140,10 @@ export function normalizeCatalog(raw) {
     if (characterIds.has(cid)) throw makeError('EBADCATALOG', `人物 id 重复：${cid}`);
     characterIds.add(cid);
     validateName(cRaw.name, `人物 ${cid}`);
+    const category = optionalString(cRaw.category);
+    if (category && !categoryIds.has(category)) {
+      throw makeError('EBADCATALOG', `人物 ${cid} 的大类未定义：${category}`);
+    }
     const cover = optionalString(cRaw.cover);
     if (cover && !isSafeUrl(cover)) throw makeError('EBADCATALOG', `人物 ${cid} 的封面地址不安全：${cover}`);
     const poster = optionalString(cRaw.poster);
@@ -151,6 +174,7 @@ export function normalizeCatalog(raw) {
       id: cid,
       name: cRaw.name,
       description: cRaw.description ?? null,
+      category,
       cover,
       coverMirrors: validateImageMirrors(cRaw.coverMirrors, `人物 ${cid} 的封面镜像`),
       poster,
@@ -162,6 +186,7 @@ export function normalizeCatalog(raw) {
     schema: CATALOG_SCHEMA,
     title: optionalString(raw.title) || '2D 形象模型拓展库',
     updatedAt: optionalString(raw.updatedAt),
+    categories,
     characters,
   };
 }

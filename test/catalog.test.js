@@ -84,3 +84,32 @@ test('rejects unsupported schema versions', () => {
   raw.schema = 2;
   assert.throws(() => normalizeCatalog(raw), /不支持的模型目录版本/);
 });
+
+test('normalizes optional categories and character category ids', () => {
+  const raw = exampleCatalog();
+  raw.categories = [{ id: 'mita', name: { zh: '米塔', en: 'Mita' } }];
+  raw.characters[0].category = 'mita';
+  const catalog = normalizeCatalog(raw);
+  assert.deepEqual(catalog.categories, raw.categories);
+  assert.equal(catalog.characters[0].category, 'mita');
+});
+
+test('keeps ungrouped legacy catalogs readable', () => {
+  const catalog = normalizeCatalog(exampleCatalog());
+  assert.deepEqual(catalog.categories, []);
+  assert.equal(catalog.characters[0].category, null);
+});
+
+test('rejects duplicate and undefined categories', () => {
+  const raw = exampleCatalog();
+  raw.categories = [
+    { id: 'mita', name: '米塔' },
+    { id: 'mita', name: '另一个米塔' },
+  ];
+  assert.throws(() => normalizeCatalog(raw), /大类 id 重复/);
+
+  const unknown = exampleCatalog();
+  unknown.categories = [{ id: 'mita', name: '米塔' }];
+  unknown.characters[0].category = 'missing';
+  assert.throws(() => normalizeCatalog(unknown), /大类未定义/);
+});

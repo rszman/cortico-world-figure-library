@@ -1,6 +1,6 @@
 {
   "name": "cortico-world-figure-library",
-  "version": "0.1.7",
+  "version": "0.2.0",
   "type": "module",
   "description": "非官方粉丝扩展：把 2D 人物形象和服装分享给更多人。安装后打开独立的拓展库，按人物挑选并下载想要的 2D 主包；下载完成后回到 Coopanion 的「装扮」里手动换装，不必自己找文件、解压或修改目录。首个角色是疯狂米塔，后续还会持续加入更多人物与服装。",
   "author": "rszman",

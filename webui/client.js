@@ -539,6 +539,27 @@ function noStatePanel(runtime, title) {
 
 // ---------------------------------------------------------------- library panel
 
+function characterGroups(catalog) {
+  const characters = catalog.characters || [];
+  const categories = Array.isArray(catalog.categories) ? catalog.categories : [];
+  const groups = [];
+  const byCategory = new Map();
+  for (const category of categories) {
+    if (!category?.id) continue;
+    const group = { id: category.id, name: category.name, characters: [] };
+    byCategory.set(category.id, group);
+    groups.push(group);
+  }
+  const ungrouped = { id: null, name: '人物', characters: [] };
+  for (const character of characters) {
+    const group = character.category ? byCategory.get(character.category) : null;
+    (group || ungrouped).characters.push(character);
+  }
+  const result = groups.filter((group) => group.characters.length);
+  if (ungrouped.characters.length) result.push(ungrouped);
+  return result.length ? result : [{ id: null, name: '人物', characters }];
+}
+
 function renderLibrary(runtime) {
   const { ctx, store } = runtime;
   const state = store.state;
@@ -607,23 +628,33 @@ function renderLibrary(runtime) {
 
   // ---- left rail
   const rail = el('div', { class: 'cfl-rail' });
-  rail.appendChild(el('div', { class: 'cfl-rail-title', text: '人物' }));
-  for (const character of characters) {
-    const row = el('button', {
-      type: 'button',
-      class: `cfl-character${character.id === selectedCharacter.id ? ' is-active' : ''}`,
-      title: character.id,
-      onclick: () => {
-        store.characterId = character.id;
-        store.modelId = character.models?.[0]?.id || null;
-        runtime.draw();
+  for (const group of characterGroups(catalog)) {
+    const groupNode = el('div', {
+      class: 'cfl-rail-group',
+      title: group.id ? String(group.id) : undefined,
+    });
+    groupNode.appendChild(el('div', {
+      class: 'cfl-rail-title',
+      text: localized(group.name) || '人物',
+    }));
+    for (const character of group.characters) {
+      const row = el('button', {
+        type: 'button',
+        class: `cfl-character${character.id === selectedCharacter.id ? ' is-active' : ''}`,
+        title: character.id,
+        onclick: () => {
+          store.characterId = character.id;
+          store.modelId = character.models?.[0]?.id || null;
+          runtime.draw();
+        },
       },
-    },
-    imageBox([character.cover, ...(character.coverMirrors || [])], localized(character.name).slice(0, 1), 'cfl-character-cover', runtime),
-    el('span', { class: 'cfl-character-text' },
-      el('span', { class: 'cfl-character-name', text: localized(character.name) || character.id }),
-      el('span', { class: 'cfl-character-meta', text: `${character.models?.length || 0} 个 2D 主包` })));
-    rail.appendChild(row);
+      imageBox([character.cover, ...(character.coverMirrors || [])], localized(character.name).slice(0, 1), 'cfl-character-cover', runtime),
+      el('span', { class: 'cfl-character-text' },
+        el('span', { class: 'cfl-character-name', text: localized(character.name) || character.id }),
+        el('span', { class: 'cfl-character-meta', text: `${character.models?.length || 0} 个 2D 主包` })));
+      groupNode.appendChild(row);
+    }
+    rail.appendChild(groupNode);
   }
   const railFoot = el('div', { class: 'cfl-rail-foot' },
     el('span', { text: `共 ${characters.length} 个人物` }),

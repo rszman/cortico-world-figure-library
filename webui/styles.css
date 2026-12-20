@@ -275,6 +275,19 @@
   letter-spacing: 0.08em;
 }
 
+.cfl-rail-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cfl-rail-group + .cfl-rail-group {
+  margin-top: 5px;
+  padding-top: 7px;
+  border-top: 1px solid var(--cfl-border);
+}
+
 .cfl-rail-foot {
   display: flex;
   justify-content: space-between;
