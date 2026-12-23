@@ -6,7 +6,8 @@
 
 - 扩展代码仓库：<https://github.com/rszman/cortico-world-figure-library>
 - 模型目录与 GitHub Releases 仓库：<https://github.com/rszman/cortico-2d-models>
-- 当前模型：**疯狂米塔 / Crazy Mita**（Q 版 2D，版本 `1.5.0`）与 **善良米塔 / Kind Mita**（Q 版 2D，版本 `1.0.0`）
+- 当前模型：**疯狂米塔 / Crazy Mita**（Q 版 2D，版本 `2.0.0`）与 **善良米塔 / Kind Mita**（Q 版 2D，版本 `1.0.0`）
+- 疯狂米塔 2.0.0 为 2D 分层骨架版本：20 个表情、18 个动作、38 个词；坐姿使用完整原画身体叠加实时头部，坐姿挥手使用四张完整坐姿帧。
 
 ## 简体中文
 
@@ -63,11 +64,11 @@
           "name": { "zh": "Q 版 2D 主包", "en": "Chibi 2D Main Pack" },
           "figure": {
             "id": "crazy-mita",
-            "version": "1.5.0",
-            "archive": "https://.../crazy-mita-1.5.0.zip",
+            "version": "2.0.0",
+            "archive": "https://.../crazy-mita-2.0.0.zip",
             "sha256": "...",
             "bytes": 8094512,
-            "changelog": [{ "version": "1.5.0", "notes": { "zh": "..." } }],
+            "changelog": [{ "version": "2.0.0", "notes": { "zh": "..." } }],
             "author": "ruann & DeepSeek Harness",
             "license": "非官方粉丝自制模型；..."
           },
