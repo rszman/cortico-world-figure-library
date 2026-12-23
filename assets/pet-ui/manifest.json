@@ -1,0 +1,30 @@
+{
+  "name": "coopanion-emote-panel",
+  "version": "2.0.0",
+  "coopanionVersion": "0.2.30",
+  "desktopPetVersion": "0.2.0",
+  "target": "node_modules/cortico-world-desktop-pet/web",
+  "license": "AGPL-3.0-or-later",
+  "files": {
+    "pet-app.js": {
+      "original": "6d61e734de343f92792e4b40224ad43374a49017bfc1f39729b75cf81bd941bc",
+      "patched": "0da1b4c5e282d32eb17a9a471ba90b6b6446e15283bcf43122cee035243998a1",
+      "bytes": 175529
+    },
+    "pet.css": {
+      "original": "856799adc9acd5a113852da1cd52f3bfd7c77411838a229104833893709ce532",
+      "patched": "02b46145d8fa71fbeb8951667deb801cb0629fd232c751ba718888ea82e79980",
+      "bytes": 56683
+    },
+    "pet.html": {
+      "original": "cc74afad651e2a5b20c5de7ee58eed1f2cd3eeb6fa2bf5dcce344e721b1d3cdb",
+      "patched": "383139648c644bcd95aad633e935e1d668e058775b94129e84e16fe241ddf38d",
+      "bytes": 827
+    },
+    "ui.js": {
+      "original": "b26dc012ffd60e88ab8e4a5b6038a5917c1a93d57bebcd7f1dce66dbbe723362",
+      "patched": "c1085c988f019671aaa0e995f207607f188d4a59cf66203b66b2fa0214945861",
+      "bytes": 16885
+    }
+  }
+}

@@ -13,6 +13,7 @@ import { ImageLoader } from './images.js';
 import { listInstalled } from './figures.js';
 import { installModel } from './installer.js';
 import { discoverFigures } from './paths.js';
+import { ensurePetUiPatch } from './pet-ui.js';
 import {
   EXTENSION_VERSION, compareVersions, errorText, isSafeUrl, makeError, nowIso, readJsonFile, writeJsonFile,
 } from './util.js';
@@ -66,6 +67,38 @@ export class FigureLibraryWorld {
     this._refreshPromise = null;
     this._autoUpdateInFlight = false;
     this.imageLoader = new ImageLoader({ cacheDir: path.join(this.dataDir, 'image-cache') });
+    this.petUi = null;
+    // World instances are constructed before desktop-pet starts its window.
+    // Applying the optional UI patch here makes it available on the first
+    // launch after the extension is installed, without a separate patch tool.
+    if (ctx.cfg?.enabled === true) this.installPetUi();
+  }
+
+  // ---------------------------------------------------------------- pet panel
+
+  installPetUi() {
+    try {
+      this.petUi = ensurePetUiPatch({ ctx: this.ctx, dataDir: this.dataDir });
+    } catch (error) {
+      this.petUi = {
+        status: 'error',
+        reason: error instanceof Error ? error.message : String(error),
+      };
+    }
+    return this.petUi;
+  }
+
+  logPetUi() {
+    const info = this.petUi;
+    if (!info) return;
+    if (info.status === 'installed' || info.status === 'installed-now') {
+      this.host?.log?.info?.(`表情动作面板${info.status === 'installed-now' ? '已自动安装' : '已启用'}（Coopanion ${info.appVersion || '0.2.30'}）`);
+      if (info.backupDir) this.host?.log?.info?.(`表情动作面板原文件备份：${info.backupDir}`);
+      return;
+    }
+    const message = `表情动作面板未启用：${info.reason || info.status}`;
+    if (info.status === 'unsupported') this.host?.log?.info?.(message);
+    else this.host?.log?.warn?.(message);
   }
 
   // ---------------------------------------------------------------- lifecycle/init
@@ -151,6 +184,9 @@ export class FigureLibraryWorld {
 
   start(host) {
     this.host = host;
+    // Fallback for a world enabled at runtime after the initial assembly.
+    if (!this.petUi) this.installPetUi();
+    this.logPetUi();
     void this.ensureInit().then(() => {
       this.host?.log?.info?.('2D 形象模型拓展库已启动');
       this.syncTimer();
@@ -269,6 +305,14 @@ export class FigureLibraryWorld {
       catalogError: this.catalogError,
       lastCheckedAt: this.lastCheckedAt,
       personas: this.getPersonas(),
+      petUi: this.petUi ? {
+        status: this.petUi.status,
+        appVersion: this.petUi.appVersion || null,
+        desktopPetVersion: this.petUi.desktopPetVersion || null,
+        patchVersion: this.petUi.patchVersion || null,
+        reason: this.petUi.reason || null,
+        backupDir: this.petUi.backupDir || null,
+      } : null,
       tasks: [...this.tasks.values()].map(publicTask).sort((a, b) => (b.startedAt || '').localeCompare(a.startedAt || '')),
     };
   }

@@ -9,3 +9,7 @@
 「疯狂米塔」等角色或作品的相关名称与形象，其权利归各自原权利方所有。
 本扩展及其中的粉丝模型不获得原权利方的官方认可或授权，属于非官方粉丝创作。
 扩展不提供、也不应被用于绕过任何许可或访问控制。
+
+本扩展包内的 assets/pet-ui 目录包含基于 Coopanion 0.2.30（Pal-AI-Lab，cortico-world-desktop-pet 0.2.0）修改的四个桌宠前端文件，
+按 GNU AGPL-3.0-or-later 分发，许可证与上游声明见 assets/pet-ui/LICENSE、THIRD_PARTY_NOTICES.md 和 NOTICE.md。
+扩展启用且版本、文件哈希匹配时，这些文件会被自动安装到 Coopanion 安装目录；扩展其余代码仍使用 MIT 许可证。

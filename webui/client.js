@@ -1229,6 +1229,15 @@ const settingsPanel = {
 
 // ---------------------------------------------------------------- about panel
 
+function petUiStatusText(petUi) {
+  if (!petUi) return '未检测';
+  if (petUi.status === 'installed' || petUi.status === 'installed-now') {
+    const app = petUi.appVersion ? `（Coopanion ${petUi.appVersion}）` : '';
+    return `已启用${app}`;
+  }
+  return `未自动安装${petUi.reason ? `：${petUi.reason}` : ''}`;
+}
+
 function renderAbout(runtime) {
   const { ctx, store } = runtime;
   const state = store.state;
@@ -1253,6 +1262,7 @@ function renderAbout(runtime) {
   info.appendChild(el('h3', { class: 'cfl-title', text: '2D 形象模型拓展库' }));
   info.appendChild(el('div', { class: 'cfl-kv' },
     el('span', { class: 'cfl-meta', text: '版本' }), el('strong', { text: state.extensionVersion || '?' }),
+    el('span', { class: 'cfl-meta', text: '表情动作面板' }), el('strong', { text: petUiStatusText(state.petUi) }),
     el('span', { class: 'cfl-meta', text: '目录来源' }), el('code', { class: 'cfl-code cfl-source', text: catalogSourceText(state) }),
     ...(state.catalogSourceUrl && state.catalogSourceUrl !== state.catalogUrl
       ? [el('span', { class: 'cfl-meta', text: '上次成功来源' }), el('code', { class: 'cfl-code cfl-source', text: state.catalogSourceUrl })]
@@ -1269,6 +1279,7 @@ function renderAbout(runtime) {
   usage.appendChild(el('h3', { class: 'cfl-title', text: '下载一次主包，在装扮里换分支' }));
   usage.appendChild(el('p', { text: '在「模型库」里按人物找到 2D 主包，下载并安装。一个 2D 形象只有一个主包；服装和形态是主包内的分支，安装后在「装扮」里切换。' }));
   usage.appendChild(el('p', { class: 'cfl-meta', text: '模型库不会自动切换桌宠当前使用的形象。更新正在使用的形象前，请先在「装扮」里换到其他形象；使用中的形象也不能卸载。' }));
+  usage.appendChild(el('p', { class: 'cfl-meta', text: '安装或更新本扩展后重启 Coopanion：扩展已启用时，会在启动阶段自动为 Coopanion 0.2.30 安装桌宠「表情 / 动作」快捷面板；版本或前端文件不匹配时不会修改。' }));
   usage.appendChild(el('p', { class: 'cfl-meta', text: '更新模式：手动 / 自动检查后手动更新 / 自动更新。自动更新会跳过正在使用的主包。扩展自身通过 Coopanion 扩展市场更新，不在这里自动更新。' }));
   wrap.appendChild(usage);
 
@@ -1288,7 +1299,7 @@ function renderAbout(runtime) {
   const legal = el('section', { class: 'cfl-group' });
   legal.appendChild(el('div', { class: 'cfl-kicker', text: '声明' }));
   legal.appendChild(el('h3', { class: 'cfl-title', text: '非官方粉丝内容与许可' }));
-  legal.appendChild(el('p', { text: '本扩展代码使用 MIT 许可证。扩展本身不包含人物模型；模型库展示的形象包由各自作者提供，作者、来源和许可见模型目录及形象包本身。' }));
+  legal.appendChild(el('p', { text: '本扩展代码使用 MIT 许可证；扩展包内 assets/pet-ui 的 Coopanion 桌宠前端补丁按 GNU AGPL-3.0-or-later 分发，许可证与声明见该目录。扩展本身不包含人物模型；模型库展示的形象包由各自作者提供，作者、来源和许可见模型目录及形象包本身。' }));
   legal.appendChild(el('p', { class: 'cfl-meta', text: '「疯狂米塔」/ MiSide 等角色与作品名称及形象的相关权利归其原权利方所有。本扩展及其中的粉丝模型不获得原权利方官方认可或授权，属于非官方粉丝创作。' }));
   legal.appendChild(el('p', { class: 'cfl-meta', text: '模型库只提供形象包的下载与管理，不执行下载包内的代码；安装前校验文件大小与 SHA-256。请只使用你有权使用的模型。' }));
   wrap.appendChild(legal);

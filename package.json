@@ -1,8 +1,8 @@
 {
   "name": "cortico-world-figure-library",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "type": "module",
-  "description": "非官方粉丝扩展：把 2D 人物形象和服装分享给更多人。安装后打开独立的拓展库，按人物挑选并下载想要的 2D 主包；下载完成后回到 Coopanion 的「装扮」里手动换装，不必自己找文件、解压或修改目录。当前包含疯狂米塔与善良米塔，后续还会持续加入更多人物与服装。",
+  "description": "非官方粉丝扩展：把 2D 人物形象和服装分享给更多人。安装后打开独立的拓展库，按人物挑选并下载想要的 2D 主包；下载完成后回到 Coopanion 的「装扮」里手动换装，不必自己找文件、解压或修改目录。当前包含疯狂米塔与善良米塔，后续还会持续加入更多人物与服装。安装并启用后，在 Coopanion 0.2.30 启动时还会自动给桌宠加上「表情 / 动作」快捷面板（版本与文件哈希不匹配时不修改）。",
   "author": "rszman",
   "license": "MIT",
   "repository": {
@@ -19,7 +19,9 @@
     "coopanion",
     "figure",
     "model-library",
-    "2d"
+    "2d",
+    "emote-panel",
+    "actions"
   ],
   "os": [
     "win32",
@@ -44,7 +46,7 @@
     "NOTICE"
   ],
   "scripts": {
-    "test": "node --test test/catalog.test.js test/paths.test.js test/installer.test.js test/fallback.test.js test/images.test.js"
+    "test": "node --test test/catalog.test.js test/paths.test.js test/installer.test.js test/fallback.test.js test/images.test.js test/pet-ui.test.js"
   },
   "dependencies": {
     "fflate": "^0.8.2",
@@ -68,11 +70,11 @@
     "locales": {
       "zh": {
         "displayName": "2D 形象模型拓展库",
-        "description": "非官方粉丝扩展：把 2D 人物形象和服装分享给更多人。安装后打开独立的拓展库，按人物挑选并下载想要的 2D 主包；下载完成后回到 Coopanion 的「装扮」里手动换装，不必自己找文件、解压或修改目录。当前包含疯狂米塔与善良米塔，后续还会持续加入更多人物与服装。"
+        "description": "非官方粉丝扩展：把 2D 人物形象和服装分享给更多人。安装后打开独立的拓展库，按人物挑选并下载想要的 2D 主包；下载完成后回到 Coopanion 的「装扮」里手动换装，不必自己找文件、解压或修改目录。当前包含疯狂米塔与善良米塔，后续还会持续加入更多人物与服装。安装并启用后，在 Coopanion 0.2.30 启动时还会自动给桌宠加上「表情 / 动作」快捷面板（版本与文件哈希不匹配时不修改）。"
       },
       "en": {
         "displayName": "2D Figure Expansion Library",
-        "description": "Unofficial fan extension: share 2D character figures and outfits with more people. Install it to open a dedicated expansion library, choose and download the 2D main packs you want, then switch outfits manually in Coopanion's Dressing — no hunting for files, unzipping, or editing folders. Crazy Mita and Kind Mita are included now; more characters and outfits will follow."
+        "description": "Unofficial fan extension: share 2D character figures and outfits with more people. Install it to open a dedicated expansion library, choose and download the 2D main packs you want, then switch outfits manually in Coopanion's Dressing — no hunting for files, unzipping, or editing folders. Crazy Mita and Kind Mita are included now; more characters and outfits will follow. When enabled on Coopanion 0.2.30, it also automatically adds the pet window's emote/action shortcut panel (only if the app version and frontend file hashes match)."
       }
     }
   }
