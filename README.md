@@ -6,8 +6,8 @@
 
 - 扩展代码仓库：<https://github.com/rszman/cortico-world-figure-library>
 - 模型目录与 GitHub Releases 仓库：<https://github.com/rszman/cortico-2d-models>
-- 当前模型：**疯狂米塔 / Crazy Mita**（Q 版 2D，版本 `2.0.0`）与 **善良米塔 / Kind Mita**（Q 版 2D，版本 `1.0.0`）
-- 疯狂米塔 2.0.0 为 2D 分层骨架版本：20 个表情、18 个动作、38 个词；坐姿使用完整原画身体叠加实时头部，坐姿挥手使用四张完整坐姿帧。
+- 当前模型：**疯狂米塔 / Crazy Mita**（Q 版 2D，版本 `2.2.0`）与 **善良米塔 / Kind Mita**（Q 版 2D，版本 `1.0.0`）
+- 疯狂米塔 2.2.0 为 2D 分层骨架版本：20 个表情、17 个动作、37 个词，不含挥手；坐姿使用完整原画身体叠加实时头部。
 
 ## 简体中文
 
@@ -18,7 +18,7 @@
 ### 功能
 
 - **模型库**：按人物浏览 2D 主包，查看版本、作者、许可、服装/形态分支和预览图。人物介绍页可展示大幅人物海报（目录可选 `poster`，推荐 10:7；缺失时回退到封面）。
-- **表情 / 动作快捷面板（自动）**：安装并启用本扩展后，在 Coopanion 0.2.30 启动时会自动为桌宠窗口右侧按钮组添加笑脸按钮；点开即可按当前形象词表选择表情或动作（疯狂米塔 2.0.0 为 20 个表情 / 18 个动作）。仅在 Coopanion 0.2.30 上验证；安装前校验版本和四个前端文件的 SHA-256，备份原文件，不匹配时不修改任何文件。
+- **表情 / 动作快捷面板（自动）**：安装并启用本扩展后，在 Coopanion 0.2.30 启动时会自动为桌宠窗口右侧按钮组添加笑脸按钮；点开即可按当前形象词表选择表情或动作（疯狂米塔 2.2.0 为 20 个表情 / 17 个动作）。仅在 Coopanion 0.2.30 上验证；安装前校验版本和四个前端文件的 SHA-256，备份原文件，不匹配时不修改任何文件。
 - **大类分组**：目录可用 `categories` + `character.category` 给同一大类下的人物分组（例如「米塔」下放「疯狂米塔」「善良米塔」）；左侧栏按大类显示标题，下面直接列出该大类的人物。没有大类信息时仍使用原来的「人物」标题。
 - **按需下载**：GitHub Releases 优先；下载时显示进度，可取消；安装前校验文件大小与 SHA-256。GitHub 直连不稳定时，模型目录自动尝试 ghproxy.net / jsDelivr 备用镜像，封面/海报/预览图和主包也有镜像回退。
 - **图片通道与离线预览**：Coopanion 的设置窗口会拦截外部图片请求；封面、人物海报和分支预览由扩展的 Node 后端获取，再以 data URL 交给界面显示。已知角色的当前预览图随扩展打包，优先于网络读取；其他图片成功后也会持久缓存到扩展数据目录的 `image-cache`，并保留多重镜像回退与加载指示。这样即使 GitHub / CDN 暂时不可达，也不会只剩文字占位。
@@ -65,11 +65,11 @@
           "name": { "zh": "Q 版 2D 主包", "en": "Chibi 2D Main Pack" },
           "figure": {
             "id": "crazy-mita",
-            "version": "2.0.0",
-            "archive": "https://.../crazy-mita-2.0.0.zip",
+            "version": "2.2.0",
+            "archive": "https://.../crazy-mita-2.2.0.zip",
             "sha256": "...",
             "bytes": 8094512,
-            "changelog": [{ "version": "2.0.0", "notes": { "zh": "..." } }],
+            "changelog": [{ "version": "2.2.0", "notes": { "zh": "..." } }],
             "author": "ruann & DeepSeek Harness",
             "license": "非官方粉丝自制模型；..."
           },
@@ -142,7 +142,7 @@ The idea is to make 2D character figures and outfits easy to share: nobody shoul
 ### Features
 
 - Browse characters, 2D main packs, versions, authors, licenses, branches and preview images. The character intro can show a large optional `poster` (recommended 10:7); if absent it falls back to the cover.
-- Optional desktop-pet shortcut panel (auto-installed): when the extension is enabled, a smile button is added to the pet window's right-side buttons on Coopanion 0.2.30, opening a two-tab emote/action picker fed by the active character vocabulary (Crazy Mita 2.0.0: 20 expressions / 18 actions). Installation is verified against the app version and four frontend SHA-256 hashes, with originals backed up; unsupported versions/files are left untouched. Verified on Coopanion 0.2.30.
+- Optional desktop-pet shortcut panel (auto-installed): when the extension is enabled, a smile button is added to the pet window's right-side buttons on Coopanion 0.2.30, opening a two-tab emote/action picker fed by the active character vocabulary (Crazy Mita 2.2.0: 20 expressions / 17 actions). Installation is verified against the app version and four frontend SHA-256 hashes, with originals backed up; unsupported versions/files are left untouched. Verified on Coopanion 0.2.30.
 - Optional categories: `categories` plus `character.category` group characters under a category heading in the left rail (for example, Mita → Crazy Mita / Kind Mita). Catalogs without categories keep the old flat `人物` heading.
 - On-demand downloads from GitHub Releases with optional mirrors, progress, cancellation, size checks and SHA-256 verification. When GitHub is unreachable, the catalog automatically falls back to ghproxy.net / jsDelivr mirrors, and covers, posters, previews and main packs also have mirror fallbacks.
 - Coopanion's settings window blocks direct external image requests. Covers, posters and branch previews are fetched by the extension's Node backend and delivered as data URLs to the UI. Current previews for known characters are bundled in the extension and read locally before the network; other successfully fetched images are cached persistently under the extension data directory's `image-cache`. Mirror fallbacks and loading indicators remain.
